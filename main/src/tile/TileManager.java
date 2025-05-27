@@ -56,6 +56,10 @@ public class TileManager extends Tile {
         
         // READ TILE DATA FILE
         InputStream is = getClass().getResourceAsStream(tileData);
+        if(is == null) {
+            System.out.println("Error: is is Null");
+            return;
+        }
         BufferedReader br = new BufferedReader(new InputStreamReader(is));
 
         // GETTING TILE NAMES AND COLLISION INFO FROM THE FILE
@@ -78,6 +82,10 @@ public class TileManager extends Tile {
 
         // GET THE MAX COL OR MAX ROW
         is = getClass().getResourceAsStream(currentMap);
+        if(is == null) {
+            System.out.println("Error: is is Null");
+            return;
+        }
         br = new BufferedReader(new InputStreamReader(is));
         try {
             
