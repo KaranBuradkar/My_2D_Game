@@ -27,7 +27,7 @@ public class CollisionDectector<T> {
             case "right": entity.solidArea.x += entity.speed; break;
         }
 
-        for(int i=0; i < target[0].length; i++) {
+        for(int i = 0; i < target[0].length; i++) {
             if(target[gp.currentMapNum][i] != null) {
 
                 // GET THE OBJECT'S SOLID AREA POSITION

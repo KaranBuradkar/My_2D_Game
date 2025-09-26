@@ -13,6 +13,7 @@ import javax.imageio.ImageIO;
 import main.src.entity.Entity;
 import main.src.object.OBJ_Heart;
 import main.src.resource.UtilityTool;
+import main.src.utilz.Constants;
 
 public class UI {
     
@@ -89,34 +90,34 @@ public class UI {
 
 
         // TITLE STATE
-        if(gp.gameState == gp.titleState) {
+        if(gp.gameState == Constants.titleState) {
             drawTitleStateScreen();
         }
         
         // THIS IS PLAY STATE
-        if(gp.gameState == gp.playState) {
+        if(gp.gameState == Constants.playState) {
             drawPlayerLife();
             drawMessage();
             debugContent();
         } 
         // THIS IS PAUSE STATE
-        if(gp.gameState == gp.pauseState) {
+        if(gp.gameState == Constants.pauseState) {
             drawPlayerLife();
             drawPauseSreen();
         }
         // THIS IS DIALOGUE STATE
-        if(gp.gameState == gp.dialogueState) {
+        if(gp.gameState == Constants.dialogueState) {
             drawPlayerLife();
             drawDialogueScreen();
         }
-        if(gp.gameState == gp.characterState) {
+        if(gp.gameState == Constants.characterState) {
             drawCharacterScreen();
             drawInventory();
         }
-        if(gp.gameState == gp.optionState) {
+        if(gp.gameState == Constants.optionState) {
             drawOptionScreen();
         }
-        if(gp.gameState == gp.loadingState) {
+        if(gp.gameState == Constants.loadingState) {
             drawLoadingScreen(g2);
         }
     }
@@ -147,7 +148,7 @@ public class UI {
         g2.drawString(text, worldX, worldY);
 
         if(gp.loadCount == gp.maxLoadBar) {
-            gp.gameState = gp.titleState;
+            gp.gameState = Constants.titleState;
         }
     }
 
@@ -224,7 +225,7 @@ public class UI {
         if(commandNum == 4) {
             g2.drawString(">", textX-gp.tileSize/2, textY);
             if(gp.keyH.enterPressed == true) {
-                gp.gameState = gp.playState;
+                gp.gameState = Constants.playState;
                 gp.keyH.enterPressed = false;
             }
         }
@@ -267,7 +268,7 @@ public class UI {
             if(gp.keyH.enterPressed == true) {
                 subState = 0;
                 gp.keyH.enterPressed = false;
-                gp.gameState = gp.titleState;
+                gp.gameState = Constants.titleState;
             }
         }
 

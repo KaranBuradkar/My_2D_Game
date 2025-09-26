@@ -12,6 +12,7 @@ import javax.imageio.ImageIO;
 
 import main.src.main.GamePanel;
 import main.src.resource.UtilityTool;
+import main.src.utilz.Constants;
 
 public class TileManager extends Tile {
     GamePanel gp;
@@ -46,8 +47,8 @@ public class TileManager extends Tile {
         mapSetUp(0, defaultTileData, "newTiles/");
         mapSetUp(1, dungenTileData,  "dungentTilesets/");
 
-        loadMap(defaultMap, gp.worldMap); // MAP LOCATION AND CURRENT MAP NUM PASSED
-        loadMap(dungenMap, gp.dungeonMap); // MAP LOCATION AND CURRENT MAP NUM PASSED
+        loadMap(defaultMap, Constants.WORLD_MAP); // MAP LOCATION AND CURRENT MAP NUM PASSED
+        loadMap(dungenMap, Constants.DUNGEON_MAP); // MAP LOCATION AND CURRENT MAP NUM PASSED
         
         // DEBUG
         if(gp.debug) System.out.println("Start Load : TileManager class");
@@ -92,8 +93,8 @@ public class TileManager extends Tile {
             line = br.readLine();
             String maxTile[] = line.trim().split(" ");
 
-            gp.maxWorldCol = maxTile.length;
-            gp.maxWorldRow = maxTile.length;
+            gp.setMaxWorldCol(maxTile.length);
+            gp.setMaxWorldRow(maxTile.length);
 
             mapTileNum = new int[gp.maxMap][gp.maxWorldCol][gp.maxWorldRow];
 
@@ -201,24 +202,20 @@ public class TileManager extends Tile {
         }
               
     }
-    public void draw(Graphics2D g2) {
 
-        int worldCol = 0;
-        int worldRow = 0;
+    public boolean draw(Graphics2D g2) {
 
-        while (worldCol < gp.maxWorldCol && worldRow < gp.maxWorldRow) {
+        int worldCol = gp.player.worldX / gp.tileSize - gp.maxScreenCols/2-1;
+        int worldRow = gp.player.worldY / gp.tileSize - gp.maxScreenRows/2-1;
 
-            int tileNum = mapTileNum[gp.currentMapNum][worldCol][worldRow];
+        for(int col = worldCol; col <= gp.maxScreenCols + worldCol + 2; col++) {
 
-            int worldX = worldCol * gp.tileSize;
-            int worldY = worldRow * gp.tileSize;
-            int screenX = worldX - gp.player.worldX + gp.player.screenX;
-            int screenY = worldY - gp.player.worldY + gp.player.screenY;
+            for(int row = worldRow; row <= gp.maxScreenRows + worldRow + 2; row++) {
 
-            if(worldX + gp.tileSize > gp.player.worldX - gp.player.screenX 
-            && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX 
-            && worldY + gp.tileSize > gp.player.worldY - gp.player.screenY 
-            && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY) {
+                int tileNum = mapTileNum[gp.currentMapNum][col][row];
+                int screenX = col * gp.tileSize - gp.player.worldX + gp.player.screenX;
+                int screenY = row * gp.tileSize - gp.player.worldY + gp.player.screenY;
+
                 if (tileNum < 0 || tileNum >= tile[gp.currentMapNum].length || tile[gp.currentMapNum][tileNum] == null) {
                     System.out.println("Error: Tile index out of bounds or null: " + tileNum);
                 }
@@ -227,31 +224,9 @@ public class TileManager extends Tile {
                 } else {
                     System.out.println("Error: Tile not found at index: " + tileNum);
                 }
-                
-            }
 
-            worldCol++;
-            if(worldCol == gp.maxWorldCol) {
-                
-                worldCol = 0;
-                worldRow++;
             }
         }
-
-        // try {
-        //     if(drawPath == true) {
-        //         for(int i=0; i < gp.pFinder.pathList.size(); i++) {
-        //             int worldX = gp.pFinder.pathList.get(i).col * gp.tileSize;
-        //             int worldY = gp.pFinder.pathList.get(i).row * gp.tileSize;
-        //             int screenX = worldX - gp.player.worldX + gp.player.screenX;
-        //             int screenY = worldY - gp.player.worldY + gp.player.screenY;
-        //             g2.setColor(Color.black);
-        //             g2.fillRect(screenX, screenY, gp.tileSize, gp.tileSize);
-        //         }
-        //     }
-        // } catch (Exception e) {
-        //     System.out.println("Error : path accessing error.");
-        // }
-
+        return true;
     }
 }

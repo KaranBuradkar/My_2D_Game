@@ -22,26 +22,20 @@ import main.src.resource.Sound;
 import main.src.tile.TileManager;
 import main.src.tiles_interactive.InteractiveTile;
 import main.src.utilz.Calculate;
+import main.src.utilz.Constants;
 
 public class GamePanel extends JPanel implements Runnable
 {
-    //FPS
-    int FPS = 60;
-
     // DEBUG
     public boolean debug = false;
 
     // SCREEN SETTINGS
-    final int originalTileSize = 16;
-    final int scale = 3;
+    public final int tileSize = Constants.tileSize; //48 x 48
 
-    public final int tileSize = originalTileSize * scale; //48 x 48
-    public final int maxScreenRows = 22;
-    public final int maxScreenCols = 40;
-    // public final int maxScreenRows = 11;
-    // public final int maxScreenCols = 20;
-    public final int screenWidth = maxScreenCols * tileSize; // 40*48 = 1920
-    public final int screenHeight = maxScreenRows  * tileSize; // 22*48 = 1056
+    public final int maxScreenCols;
+    public final int maxScreenRows;
+    public final int screenWidth; // 40*48 = 1920
+    public final int screenHeight; // 22*48 = 1056
 
     // GAME LOADING
     public boolean loading = false;
@@ -49,21 +43,19 @@ public class GamePanel extends JPanel implements Runnable
     public final int maxLoadBar = 15;
     public int loadCount = 0;
     public int loadBar = 0;
+
     // STATES OF LOADING
-    public boolean CLASSES_INIT = false;
-    public boolean CONFIG_LOAD = false;
-    public boolean ASSETS_SET = false;
+    private boolean CLASSES_INIT = false;
+    private boolean CONFIG_LOAD = false;
+    private boolean ASSETS_SET = false;
     
 
     //World Settings  // MY SCREEN 1920 X 1080
-    public int maxWorldCol = 100;
-    public int maxWorldRow = 100;
-    public final int worldWidth = tileSize * maxWorldCol;
-    public final int worldHeight = tileSize * maxWorldRow;
-    public final int maxMap = 10;
-    public final int worldMap = 0;
-    public final int dungeonMap = 1;
-    public int currentMapNum = worldMap;
+    public final int worldWidth = tileSize * Constants.MAX_WORLD_COL;
+    public final int worldHeight = tileSize * Constants.MAX_WORLD_ROW;
+
+    public final int maxMap = Constants.MAX_MAP;
+    public int currentMapNum = Constants.DEFAULT_MAP;
 
     // SYSTEM
     public KeyHandler keyH;
@@ -96,40 +88,35 @@ public class GamePanel extends JPanel implements Runnable
     // public ArrayList<Entity> projectileList = new ArrayList<>();
     public ArrayList<Entity> entityList = new ArrayList<Entity>();
     
-
     // GAME STATE
     public int gameState;
-    public final int loadingState = -1;
-    public final int titleState = 0;
-    public final int playState = 1;
-    public final int pauseState = 2;
-    public final int dialogueState = 3;
-    public final int characterState = 4;
-    public final int optionState = 5;
-    // DAY OR NIGHT TIME
-    public final int dayMode = 0;
-    public final int nightMode = 1;
-    public int currentMode = dayMode;
 
-    GamePanel(KeyHandler keyH) {
-        
-        if(this.debug) System.out.println("Start Load : GamePanel class");
-        // w --> 1920
-        // h --> 980
+    // DAY OR NIGHT TIME
+    public int currentMode = Constants.DAY_MODE;
+
+    public int maxWorldRow = Constants.MAX_WORLD_ROW;
+    public int maxWorldCol = Constants.MAX_WORLD_COL;
+
+    GamePanel(KeyHandler keyH, int frameWidth, int frameHeight) {
+
+        maxScreenCols = Calculate.getPossibleCol(frameWidth);
+        maxScreenRows = Calculate.getPossibleRow(frameHeight);
+
+        screenWidth = maxScreenCols * tileSize;
+        screenHeight = maxScreenRows * tileSize;
 
         this.keyH = keyH;
         keyH.setValue(this);
         this.setLayout(null);
-        this.setBounds(20,20,screenWidth,screenHeight);
+        this.setBounds(Constants.EXTRA_X, Constants.EXTRA_Y, screenWidth, screenHeight);
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.setFocusable(true);
 
-        gameState = loadingState;
+        gameState = Constants.loadingState;
 
         // SYSTEM CLASSES INITIALIZATION
         this.initiateClasses();
-        if(this.debug) System.out.println("End Load : GamePanel class");
     }
 
     public void initiateClasses() {
@@ -156,7 +143,7 @@ public class GamePanel extends JPanel implements Runnable
         }
         loadCount++;
     }
-    public void setupGame() {
+    private void setupGame() {
         
         aSetter.setNPC();
         aSetter.setMonster();
@@ -180,7 +167,7 @@ public class GamePanel extends JPanel implements Runnable
             repaint();
         }
 
-        double drawInterval = 1000000000/FPS;
+        double drawInterval = 1000000000 / Constants.FPS;
         double nextDrawTime = System.nanoTime() + drawInterval;
         while (gameThread != null) {
 
@@ -202,20 +189,26 @@ public class GamePanel extends JPanel implements Runnable
             } catch (InterruptedException e) {}
         }
     }
-    public void update()
+    private void update()
     {
         // TITLE STATE
-        if(gameState == titleState) {
+        if(gameState == Constants.titleState) {
             // NOTHING TO DO
         }
         // PLAY STATE
-        else if(gameState == playState) {
+        else if(gameState == Constants.playState) {
 
             // PLAYER
             player.update();
 
-            int maxLen  = Calculate.getMaxInt(npc[0].length, animal[0].length,drop[0].length, monster[0].length, 
-                        projectile[currentMapNum].length, iTile[currentMapNum].length);
+            int maxLen  = Calculate.getMaxInt(
+                            npc[0].length, 
+                            animal[0].length, 
+                            drop[0].length, 
+                            monster[0].length, 
+                            projectile[currentMapNum].length, 
+                            iTile[currentMapNum].length
+                        );
 
             // UPDATE NPC
             for(int i=0; i < maxLen; i++) {
@@ -286,7 +279,7 @@ public class GamePanel extends JPanel implements Runnable
         }
         
         // PAUSE STATE
-        else if(gameState == pauseState) {
+        else if(gameState == Constants.pauseState) {
             // NOTHING
         }
     }
@@ -294,10 +287,13 @@ public class GamePanel extends JPanel implements Runnable
 
         Graphics2D g2 = (Graphics2D)g;
 
-        if(gameState == titleState) {
+        g2.setColor(Color.DARK_GRAY);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+
+        if(gameState == Constants.titleState) {
             ui.draw(g2);
         }
-        else if(gameState > titleState) {
+        else if(gameState > Constants.titleState) {
             
             tileM.draw(g2);
             // ADD ENTITIES
@@ -390,7 +386,7 @@ public class GamePanel extends JPanel implements Runnable
             entityList.clear();
 
             // NIght MODE
-            if(currentMode == nightMode) {
+            if(currentMode == Constants.NIGHT_MODE) {
                 g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
                 g2.setColor(Color.BLACK);
                 g2.fillRect(0, 0, screenWidth, screenHeight);
@@ -402,7 +398,7 @@ public class GamePanel extends JPanel implements Runnable
             // DARW GAME UI
             ui.draw(g2);
         }
-        else if(gameState == loadingState) {
+        else if(gameState == Constants.loadingState) {
             ui.draw(g2);
         }
         
@@ -441,5 +437,13 @@ public class GamePanel extends JPanel implements Runnable
         if(CLASSES_INIT && CONFIG_LOAD && ASSETS_SET) {
             loading = true;
         }
+    }
+
+    public void setMaxWorldCol(int maxCol) {
+        this.maxWorldCol = maxCol;
+    }
+
+    public void setMaxWorldRow(int maxRow) {
+        this.maxWorldRow = maxRow;
     }
 }

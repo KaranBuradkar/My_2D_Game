@@ -1,5 +1,7 @@
 package main.src.main;
 
+import main.src.utilz.Constants;
+
 public class EventHandler {
     GamePanel gp;
     EventRect eventRect[][][];
@@ -12,12 +14,12 @@ public class EventHandler {
         if(gp.debug) System.out.println("Start Load : EventHandler class");
         this.gp = gp;
 
-        eventRect = new EventRect[gp.maxMap][gp.maxWorldCol][gp.maxWorldRow];
+        eventRect = new EventRect[gp.maxMap][Constants.MAX_WORLD_COL][Constants.MAX_WORLD_ROW];
 
         int map = 0;
         int col = 0;
         int row = 0;
-        while (map < gp.maxMap && col < gp.maxWorldCol && row < gp.maxWorldRow) {
+        while (map < gp.maxMap && col < Constants.MAX_WORLD_COL && row < Constants.MAX_WORLD_ROW) {
         
             eventRect[map][col][row] = new EventRect();
             eventRect[map][col][row].x = 23;
@@ -28,11 +30,11 @@ public class EventHandler {
             eventRect[map][col][row].eventRectDefaultY = eventRect[map][col][row].y;
 
             col++;
-            if(col == gp.maxWorldCol) {
+            if(col == Constants.MAX_WORLD_COL) {
                 col = 0;
                 row++;
 
-                if(row == gp.maxWorldRow) {
+                if(row == Constants.MAX_WORLD_ROW) {
                     row = 0;
                     map++;
                 }
@@ -53,9 +55,9 @@ public class EventHandler {
             canTouchEvent = true;
         }
         if(canTouchEvent == true) {
-            if(hit(0, 26, 23, "up") == true) { damagePit(gp.dialogueState); }
-            else if(hit(gp.worldMap, 27, 23, "up") == true) { damagePit(gp.dialogueState); }
-            else if(hit(gp.worldMap, 41, 33, "up") == true) { heatlingPool(gp.dialogueState); }
+            if(hit(0, 26, 23, "up") == true) { damagePit(Constants.dialogueState); }
+            else if(hit(Constants.WORLD_MAP, 27, 23, "up") == true) { damagePit(Constants.dialogueState); }
+            else if(hit(Constants.WORLD_MAP, 41, 33, "up") == true) { heatlingPool(Constants.dialogueState); }
             else if(hit(0, 23, 27, "up") == true) { teleport(1, 23, 41); }
             else if(hit(1, 23, 42, "down") == true) { teleport(0, 20, 28); }
             else if(hit(0, 24, 55, "any") == true) { teleport(1, 43, 16); }

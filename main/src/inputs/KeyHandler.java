@@ -3,6 +3,7 @@ package main.src.inputs;
 import java.awt.event.*;
 
 import main.src.main.GamePanel;
+import main.src.utilz.Constants;
 
 public class KeyHandler implements KeyListener
 {
@@ -20,33 +21,33 @@ public class KeyHandler implements KeyListener
         int code = e.getKeyCode();
 
         // TITLE STATE
-        if(gp.gameState == gp.titleState) {
+        if(gp.gameState == Constants.titleState) {
             titleState(code);
         }
         // PLAY STATE
-        else if(gp.gameState == gp.playState) {
+        else if(gp.gameState == Constants.playState) {
             playState(code);
         }
         // PAUSE STATE
-        else if(gp.gameState == gp.pauseState) {
+        else if(gp.gameState == Constants.pauseState) {
             pauseState(code);
         }
         // DIALOGUE STATE
-        else if(gp.gameState == gp.dialogueState){
+        else if(gp.gameState == Constants.dialogueState){
             dialogueState(code);
         }
-        else if(gp.gameState == gp.characterState) {
+        else if(gp.gameState == Constants.characterState) {
             characterState(code);
         }
         // OPTION SATATE
-        else if(gp.gameState == gp.optionState) {
+        else if(gp.gameState == Constants.optionState) {
             optionState(code);
         }
     }
 
     private void optionState(int code) {
         if(code == KeyEvent.VK_O) {
-            gp.gameState = gp.playState;
+            gp.gameState = Constants.playState;
             gp.playSE(gp.se.tiktik);
         }
         else if(code == KeyEvent.VK_ENTER) {
@@ -131,7 +132,7 @@ public class KeyHandler implements KeyListener
             gp.playMusic(gp.music.melody); // TIK TIK SOUNDS
 
             if(gp.ui.commandNum == 0) {
-                gp.gameState = gp.playState;
+                gp.gameState = Constants.playState;
             }
             else if(gp.ui.commandNum == 1) {
                 // ADD LATER
@@ -182,33 +183,33 @@ public class KeyHandler implements KeyListener
 
         // changing states..
         if(code == KeyEvent.VK_O) {
-            gp.gameState = gp.optionState;
+            gp.gameState = Constants.optionState;
         }
         if(code == KeyEvent.VK_C) {
-            gp.gameState = gp.characterState;
+            gp.gameState = Constants.characterState;
         }
         if(code == KeyEvent.VK_P){
-            gp.gameState = gp.pauseState;
+            gp.gameState = Constants.pauseState;
         }
     }
 
     private void pauseState(int code) {
         if(code == KeyEvent.VK_P){
-            gp.gameState = gp.playState;
+            gp.gameState = Constants.playState;
             gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS        
         }
     }
 
     private void dialogueState(int code) {
         if(code == KeyEvent.VK_ENTER) {
-            gp.gameState = gp.playState;
+            gp.gameState = Constants.playState;
             gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS        
         }
     }
     
     private void characterState(int code) {
         if(code == KeyEvent.VK_C) {
-            gp.gameState = gp.playState;
+            gp.gameState = Constants.playState;
         }
 
         // INVENTORY

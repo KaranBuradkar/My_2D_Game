@@ -2,6 +2,7 @@ package main.src.collision;
 
 import main.src.entity.Entity;
 import main.src.main.GamePanel;
+import main.src.utilz.Constants;
 
 public class CollisionChecker {
     
@@ -26,9 +27,9 @@ public class CollisionChecker {
 
         // EXTRA PROTECTION
         if (entityLeftCol < 0) entityLeftCol = 0; // FOR EXTRA CARE
-        if (entityRightCol >= gp.maxWorldCol) entityRightCol = gp.maxWorldCol - 1; // FOR EXTRA CARE
+        if (entityRightCol >= Constants.MAX_WORLD_COL) entityRightCol = Constants.MAX_WORLD_COL - 1; // FOR EXTRA CARE
         if (entityTopRow < 0) entityTopRow = 0; // FOR EXTRA CARE
-        if (entityBottomRow >= gp.maxWorldRow) entityBottomRow = gp.maxWorldRow - 1; // FOR EXTRA CARE
+        if (entityBottomRow >= Constants.MAX_WORLD_ROW) entityBottomRow = Constants.MAX_WORLD_ROW - 1; // FOR EXTRA CARE
 
 
         int tileNum1, tileNum2, tileNum3;
@@ -48,7 +49,7 @@ public class CollisionChecker {
 
             case "down":
                 entityBottomRow = (entityBottomWorldY + entity.speed) / gp.tileSize;
-                if (entityBottomRow >= gp.maxWorldRow) entityBottomRow = gp.maxWorldRow - 1; // FOR EXTRA CARE
+                if (entityBottomRow >= Constants.MAX_WORLD_ROW) entityBottomRow = Constants.MAX_WORLD_ROW - 1; // FOR EXTRA CARE
                 tileNum1 = gp.tileM.mapTileNum[gp.currentMapNum][entityLeftCol][entityBottomRow];
                 tileNum2 = gp.tileM.mapTileNum[gp.currentMapNum][entityRightCol][entityBottomRow];
                 if (tileNum1 >= 0 && tileNum1 < gp.tileM.tile[gp.currentMapNum].length && gp.tileM.tile[gp.currentMapNum][tileNum1] != null
@@ -72,7 +73,7 @@ public class CollisionChecker {
 
             case "right":
                 entityRightCol = (entityRightWorldX + entity.speed) / gp.tileSize;
-                if (entityRightCol >= gp.maxWorldCol) entityRightCol = gp.maxWorldCol - 1; // FOR EXTRA CARE
+                if (entityRightCol >= Constants.MAX_WORLD_COL) entityRightCol = Constants.MAX_WORLD_COL - 1; // FOR EXTRA CARE
                 tileNum1 = gp.tileM.mapTileNum[gp.currentMapNum][entityRightCol][entityTopRow];
                 tileNum2 = gp.tileM.mapTileNum[gp.currentMapNum][entityRightCol][entityBottomRow];
                 if (tileNum1 >= 0 && tileNum1 < gp.tileM.tile[gp.currentMapNum].length && gp.tileM.tile[gp.currentMapNum][tileNum1] != null
@@ -101,7 +102,7 @@ public class CollisionChecker {
             case "topRight":
                 entityTopRow = (entityTopWorldY - entity.digonalSpeed) / gp.tileSize;
                 entityRightCol = (entityRightWorldX + entity.digonalSpeed) / gp.tileSize;
-                if (entityRightCol >= gp.maxWorldCol) entityRightCol = gp.maxWorldCol - 1; // FOR EXTRA CARE
+                if (entityRightCol >= Constants.MAX_WORLD_COL) entityRightCol = Constants.MAX_WORLD_COL - 1; // FOR EXTRA CARE
                 if (entityTopRow < 0) entityTopRow = 0; // FOR EXTRA CARE
                 tileNum1 = gp.tileM.mapTileNum[gp.currentMapNum][entityLeftCol][entityTopRow];
                 tileNum2 = gp.tileM.mapTileNum[gp.currentMapNum][entityRightCol][entityTopRow];
@@ -114,7 +115,7 @@ public class CollisionChecker {
                 break;
             case "bottomLeft":
                 entityBottomRow = (entityBottomWorldY + entity.speed) / gp.tileSize;
-                if (entityBottomRow >= gp.maxWorldRow) entityBottomRow = gp.maxWorldRow - 1; // FOR EXTRA CARE  
+                if (entityBottomRow >= Constants.MAX_WORLD_ROW) entityBottomRow = Constants.MAX_WORLD_ROW - 1; // FOR EXTRA CARE  
                 entityLeftCol = (entityLeftWorldX - entity.speed) / gp.tileSize;
                 if (entityLeftCol < 0) entityLeftCol = 0; // FOR EXTRA CARE
 
@@ -131,9 +132,9 @@ public class CollisionChecker {
             
             case "bottomRight":
                 entityBottomRow = (entityBottomWorldY + entity.speed) / gp.tileSize;
-                if (entityBottomRow >= gp.maxWorldRow) entityBottomRow = gp.maxWorldRow - 1; // FOR EXTRA CARE  
+                if (entityBottomRow >= Constants.MAX_WORLD_ROW) entityBottomRow = Constants.MAX_WORLD_ROW - 1; // FOR EXTRA CARE  
                 entityRightCol = (entityRightWorldX + entity.speed) / gp.tileSize;
-                if (entityRightCol >= gp.maxWorldCol) entityRightCol = gp.maxWorldCol - 1; // FOR EXTRA CARE
+                if (entityRightCol >= Constants.MAX_WORLD_COL) entityRightCol = Constants.MAX_WORLD_COL - 1; // FOR EXTRA CARE
 
                 tileNum1 = gp.tileM.mapTileNum[gp.currentMapNum][entityLeftCol][entityBottomRow];
                 tileNum2 = gp.tileM.mapTileNum[gp.currentMapNum][entityRightCol][entityBottomRow];
@@ -206,7 +207,7 @@ public class CollisionChecker {
             case "right": entity.solidArea.x += entity.speed; break;
         }
 
-        for(int i=0; i < target[0].length; i++) {
+        for(int i = 0; i < target[0].length; i++) {
             if(target[gp.currentMapNum][i] != null) {
 
                 // GET THE OBJECT'S SOLID AREA POSITION

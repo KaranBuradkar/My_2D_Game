@@ -12,6 +12,7 @@ import main.src.object.OBJ_Blade;
 import main.src.object.OBJ_Null;
 import main.src.object.OBJ_Shield_Normal;
 import main.src.object.OBJ_Sward_Normal;
+import main.src.utilz.Constants;
 import main.src.utilz.EntityType;
 import main.src.utilz.ResPath;
 
@@ -470,7 +471,7 @@ public class Player extends Entity {
             switch (gp.obj[gp.currentMapNum][i].name) {
                 case "spike":
                     if(damageCounter == 0) {
-                        if(gp.playState > 0) gp.player.life -= 1;
+                        if(Constants.playState > 0) gp.player.life -= 1;
                         // gp.playSE(1);
                         damageCounter = 60;
                     }
@@ -503,7 +504,7 @@ public class Player extends Entity {
         if(gp.keyH.enterPressed == true) {
             if(i != 999) {
                 if(gp.npc != null && gp.npc[gp.currentMapNum] != null && gp.npc[gp.currentMapNum][i] != null) {
-                    gp.gameState = gp.dialogueState;
+                    gp.gameState = Constants.dialogueState;
                     gp.npc[gp.currentMapNum][i].speak();
                 }
             }
