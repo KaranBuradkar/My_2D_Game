@@ -7,8 +7,8 @@ import src.main.GamePanel;
 
 public class Particle extends Entity {
 
-    private Color color;
-    private int size;
+    private final Color color;
+    private final int size;
     private int xd;
     private int yd;
 

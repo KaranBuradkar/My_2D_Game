@@ -21,91 +21,83 @@ public class KeyHandler implements KeyListener
         int code = e.getKeyCode();
 
         // TITLE STATE
-        if(gp.gameState == Constants.titleState) {
+        if(gp.isTitleState()) {
             titleState(code);
         }
         // PLAY STATE
-        else if(gp.gameState == Constants.playState) {
+        else if(gp.isPlayState()) {
             playState(code);
         }
         // PAUSE STATE
-        else if(gp.gameState == Constants.pauseState) {
+        else if(gp.isPauseState()) {
             pauseState(code);
         }
         // DIALOGUE STATE
-        else if(gp.gameState == Constants.dialogueState){
+        else if(gp.isDialogueState()){
             dialogueState(code);
         }
-        else if(gp.gameState == Constants.characterState) {
+        else if(gp.isCharacterState()) {
             characterState(code);
         }
         // OPTION STATE
-        else if(gp.gameState == Constants.optionState) {
+        else if(gp.isOptionState()) {
             optionState(code);
         }
     }
 
     private void optionState(int code) {
         if(code == KeyEvent.VK_O) {
-            gp.gameState = Constants.playState;
-            gp.playSE(gp.se.tiktik);
+            gp.setPlayState();
+            gp.playSE(gp.se.tikTik);
         }
         else if(code == KeyEvent.VK_ENTER) {
             enterPressed = true;
         }
 
-        int maxCommandNum = 0;
+        int maxCommandNum;
 
-        switch (gp.ui.subState) {
+        switch (gp.ui.getSubState()) {
             case 0 -> maxCommandNum = 4;
-            case 1 -> maxCommandNum = 0;
             case 2 -> maxCommandNum = 1;
+            default -> maxCommandNum = 0;
         }
 
         if(code == KeyEvent.VK_W) {
-            gp.ui.commandNum--;
-            if(gp.ui.commandNum < 0) {
-                gp.ui.commandNum = maxCommandNum;
-                gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
-            }
+            gp.ui.commandNumDecrement(maxCommandNum);
         }
         else if(code == KeyEvent.VK_S) {
-            gp.ui.commandNum++;
-            if(gp.ui.commandNum > maxCommandNum) {
-                gp.ui.commandNum = 0;
-                gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
-            }
+            gp.ui.commandNumIncrement(maxCommandNum);
         }
 
         if(code == KeyEvent.VK_A) {
             // MUSIC
-            if(gp.ui.subState == 0) {
-                if(gp.ui.commandNum == 0 && gp.music.getVolumeScale() > 0) {
+            if(gp.ui.getSubState() == 0) {
+                if(gp.ui.getCommandNum() == 0 && gp.music.getVolumeScale() > 0) {
                     gp.music.setVolumeScale(gp.music.getVolumeScale()-1);
                     gp.music.checkVolume();
-                    gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
+                    gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
                 }
 
-                if(gp.ui.commandNum == 1 && gp.se.getVolumeScale() > 0) {
+                if(gp.ui.getCommandNum() == 1 && gp.se.getVolumeScale() > 0) {
                     gp.se.setVolumeScale(gp.se.getVolumeScale()-1);
-                    gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
+                    gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
                 }
             }
         }
         if(code == KeyEvent.VK_D) {
             gp.playSE(gp.se.Attack);
             // MUSIC
-            if(gp.ui.subState == 0) {
-                if(gp.ui.commandNum == 0 && gp.music.getVolumeScale() < 5) {
+            if(gp.ui.getSubState() == 0) {
+                if(gp.ui.getCommandNum() == 0 && gp.music.getVolumeScale() < 5) {
                     gp.music.setVolumeScale(gp.music.getVolumeScale()+1);
                     gp.music.checkVolume();
-                    gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
+                    gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
                 }
 
                 // SE
-                if(gp.ui.commandNum == 1 && gp.se.getVolumeScale() < 5) {
+                if(gp.ui.getCommandNum() == 1 && gp.se.getVolumeScale() < 5) {
                     gp.se.setVolumeScale(gp.se.getVolumeScale()+1);
-                    gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
+                    gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
                 }
             }
         }
@@ -114,30 +106,24 @@ public class KeyHandler implements KeyListener
     private void titleState(int code) {
 
         if(code == KeyEvent.VK_W){
-            gp.ui.commandNum--;
-            if(gp.ui.commandNum < 0) {
-                gp.ui.commandNum = 2;
-            }
-            gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
+            gp.ui.commandNumDecrement(2);
+            gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
         }
         else if(code == KeyEvent.VK_S){
-            gp.ui.commandNum++;
-            if(gp.ui.commandNum > 2) {
-                gp.ui.commandNum = 0;
-            }
-            gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
+            gp.ui.commandNumIncrement(2);
+            gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
         }
         if(code == KeyEvent.VK_ENTER) {
-            gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS
+            gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
             gp.playMusic(gp.music.melody); // TIK TIK SOUNDS
 
-            if(gp.ui.commandNum == 0) {
-                gp.gameState = Constants.playState;
+            if(gp.ui.getCommandNum() == 0) {
+                gp.setPlayState();
             }
-            else if(gp.ui.commandNum == 1) {
+            else if(gp.ui.getCommandNum() == 1) {
                 // ADD LATER
             }
-            else if(gp.ui.commandNum == 2) {
+            else if(gp.ui.getCommandNum() == 2) {
                 System.exit(0);
             }
         }
@@ -163,7 +149,6 @@ public class KeyHandler implements KeyListener
         if(code == KeyEvent.VK_F){
             shootKeyPressed = true;
         }
-        
 
         // DEBUG
         if(code == KeyEvent.VK_T) {
@@ -182,61 +167,60 @@ public class KeyHandler implements KeyListener
 
         // changing states
         if(code == KeyEvent.VK_O) {
-            gp.gameState = Constants.optionState;
+            gp.setOptionState();
         }
         if(code == KeyEvent.VK_C) {
-            gp.gameState = Constants.characterState;
+            gp.setCharacterState();
         }
         if(code == KeyEvent.VK_P){
-            gp.gameState = Constants.pauseState;
+            gp.setPauseState();
         }
     }
 
     private void pauseState(int code) {
         if(code == KeyEvent.VK_P){
-            gp.gameState = Constants.playState;
-            gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS        
+            gp.setPlayState();
+            gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
         }
     }
 
     private void dialogueState(int code) {
         if(code == KeyEvent.VK_ENTER) {
-            gp.gameState = Constants.playState;
-            gp.playSE(gp.music.tiktik); // TIK TIK SOUNDS        
+            gp.setPlayState();
+            gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
         }
     }
     
     private void characterState(int code) {
         if(code == KeyEvent.VK_C) {
-            gp.gameState = Constants.playState;
+            gp.setPlayState();
         }
 
         // INVENTORY
         else if(code == KeyEvent.VK_W) {
-            if(gp.ui.slotRow != 0) {
-                gp.ui.slotRow--;
+            if(gp.ui.getSlotRow() != 0) {
+                gp.ui.setSlotRow(gp.ui.getSlotRow() - 1);
             }
         }    
         else if(code == KeyEvent.VK_S) {
-            if(gp.ui.slotRow != 3) {
-                gp.ui.slotRow++;
+            if(gp.ui.getSlotRow() != 3) {
+                gp.ui.setSlotRow(gp.ui.getSlotRow() + 1);
             }
         }
         else if(code == KeyEvent.VK_A) {
-            if(gp.ui.slotCol != 0) {
-                gp.ui.slotCol--;
+            if(gp.ui.getSlotCol() != 0) {
+                gp.ui.setSlotCol(gp.ui.getSlotCol() - 1);
             }
         }
         else if(code == KeyEvent.VK_D) {
-            if(gp.ui.slotCol != 4) {
-                gp.ui.slotCol++;
+            if(gp.ui.getSlotCol() != 4) {
+                gp.ui.setSlotCol(gp.ui.getSlotCol() + 1);
             }
         }
     }
 
     @Override
-    public void keyReleased(KeyEvent e) 
-    {
+    public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
         if(code == KeyEvent.VK_D){
             rightPressed = false;

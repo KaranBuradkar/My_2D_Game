@@ -1,36 +1,39 @@
 package src.main;
 
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.Random;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.AlphaComposite;
+import java.security.SecureRandom;
+import java.util.*;
 
-import src.ai.PathFinder;
 import src.collision.CollisionChecker;
 import src.collision.CollisionDetector;
 import src.entity.Entity;
 import src.entity.Player;
+import src.entity.tiles.interactive.InteractiveTile;
+import src.utilz.enums.GameTimeSate;
 import src.enviroment.EnvironmentManager;
 import src.inputs.KeyHandler;
 import src.inputs.MouseInputs;
 import src.resource.Config;
-import src.resource.Sound;
+import src.resource.GameSettings;
+import src.resource.SoundManager;
+import src.settings.GameTime;
 import src.tile.TileManager;
-import src.tiles_interactive.InteractiveTile;
 import src.ui.UI;
 import src.utilz.Calculate;
 import src.utilz.Constants;
+import src.utilz.CustomLogging;
+import src.utilz.enums.GameMap;
 
 import javax.swing.*;
 
 public class GamePanel extends JPanel implements Runnable
 {
     // DEBUG
-    private boolean debug = false;
-    private final Logger log = Logger.getLogger(this.getClass().getName());
+    private boolean debug = true;
+    private final CustomLogging log = CustomLogging.instance(this.getClass().getName());
 
     // SCREEN SETTINGS
     public final int tileSize = Constants.tileSize; //48 x 48
@@ -51,27 +54,33 @@ public class GamePanel extends JPanel implements Runnable
     private boolean CLASSES_INIT = false;
     private boolean CONFIG_LOAD = false;
     private boolean ASSETS_SET = false;
-    
+
+    // GAME STATE
+    private int gameState;
+    private final GameTime gameTime;
+
+    // DAY OR NIGHT TIME
+    public int currentMode = Constants.DAY_MODE;
 
     //World Settings  // MY SCREEN 1920 X 1080
     public final int worldWidth = tileSize * Constants.MAX_WORLD_COL;
     public final int worldHeight = tileSize * Constants.MAX_WORLD_ROW;
 
-    private final int maxMap = Constants.MAX_MAP;
-    private int currentMapNum = Constants.DEFAULT_MAP;
+    // MAPS
+    private GameMap currentMap = GameMap.OPEN_WORLD;
 
     // SYSTEM
     public final KeyHandler keyH;
     public final MouseInputs mouseInputs;
     private Thread gameThread;
 
+    // Require classes
     public UI ui;
-    public Sound se;
-    public Sound music;
-    public Random random = new Random();
+    public SoundManager se;
+    public SoundManager music;
+    public SecureRandom random = new SecureRandom();
     public Config config;
     public TileManager tileM;
-    public PathFinder pFinder;
     public AssetSetter aSetter;
     public EventHandler eHandler;
     public CollisionChecker cChecker;
@@ -80,34 +89,36 @@ public class GamePanel extends JPanel implements Runnable
 
     // ENTITY AND OBJECTS
     public Player player;
-    public Entity[][] npc = new Entity[maxMap][5];
-    public Entity[][] obj = new Entity[maxMap][20];
-    public Entity[][] monster = new Entity[maxMap][10];
-    public Entity[][] build = new Entity[maxMap][20];
-    public Entity[][] animal = new Entity[maxMap][10];
-    public InteractiveTile[][] iTile = new InteractiveTile[maxMap][10];
-    public Entity[][] projectile = new Entity[maxMap][20];
-    public Entity[][] drop = new Entity[maxMap][20];
+    public final Map<GameMap, List<Entity>> npc = new EnumMap<>(GameMap.class);
+    public final Map<GameMap, List<Entity>> obj = new EnumMap<>(GameMap.class);
+    public final Map<GameMap, List<Entity>> monster = new EnumMap<>(GameMap.class);
+    public final Map<GameMap, List<Entity>> build = new EnumMap<>(GameMap.class);
+    public final Map<GameMap, List<Entity>> animal = new EnumMap<>(GameMap.class);
+    public final Map<GameMap, List<InteractiveTile>> iTile = new EnumMap<>(GameMap.class);
+    private final Map<GameMap, List<Entity>> projectile = new EnumMap<>(GameMap.class);
+    public final Map<GameMap, List<Entity>> drop = new EnumMap<>(GameMap.class);
+
     public ArrayList<Entity> particleList = new ArrayList<>();
     // public ArrayList<Entity> projectileList = new ArrayList<>();
     public ArrayList<Entity> entityList = new ArrayList<Entity>();
-    
-    // GAME STATE
-    public int gameState;
 
-    // DAY OR NIGHT TIME
-    public int currentMode = Constants.DAY_MODE;
-
-    public int maxWorldRow = Constants.MAX_WORLD_ROW;
-    public int maxWorldCol = Constants.MAX_WORLD_COL;
+    public final int maxWorldRow = Constants.MAX_WORLD_ROW;
+    public final int maxWorldCol = Constants.MAX_WORLD_COL;
 
     public GamePanel(KeyHandler keyH, int frameWidth, int frameHeight) {
+
+        log.mark("the_game_is_start_now");
+
+        GameSettings.instantiate();
+
         maxScreenCols = Calculate.getPossibleCol(frameWidth);
         maxScreenRows = Calculate.getPossibleRow(frameHeight);
 
         this.keyH = keyH;
         this.addKeyListener(keyH);
         keyH.setValue(this);
+
+        gameTime = new GameTime(this);
 
         mouseInputs = new MouseInputs(this);
         this.addMouseListener(mouseInputs);
@@ -124,34 +135,82 @@ public class GamePanel extends JPanel implements Runnable
 
         gameState = Constants.loadingState;
 
+        // Add this loop in your setup
+        for (GameMap map : GameMap.values()) {
+            npc.put(map, new ArrayList<>());
+            obj.put(map, new ArrayList<>());
+            monster.put(map, new ArrayList<>());
+            build.put(map, new ArrayList<>());
+            animal.put(map, new ArrayList<>());
+            iTile.put(map, new ArrayList<>());
+            projectile.put(map, new ArrayList<>());
+            drop.put(map, new ArrayList<>());
+        }
+
         // SYSTEM CLASSES INITIALIZATION
         ui = new UI(this);
     }
 
     public void initiateClasses() {
+
+        String loadClass = "";
+        log.mark("classes loading");
         switch (loadCount) {
-            case 0 -> player = new Player(this, keyH);
-            case 1 -> se = new Sound();
-            case 2 -> music = new Sound();
-            case 3 -> config = new Config(this);
-            case 4 -> tileM = new TileManager(this);
-            case 5 -> pFinder = new PathFinder(this);
-            case 6 -> aSetter = new AssetSetter(this);
-            case 7 -> eHandler = new EventHandler(this);
-            case 8 -> cChecker = new CollisionChecker(this);
-            case 9 -> cDetector = new CollisionDetector(this);
-            case 10 -> eManager = new EnvironmentManager(this);
+            case 0 -> {
+                tileM = new TileManager(this);
+                loadClass = "tile manager";
+            }
+            case 1 -> {
+                se = new SoundManager();
+                loadClass = "sound effects";
+            }
+            case 2 -> {
+                music = new SoundManager();
+                loadClass = "music";
+            }
+            case 3 -> {
+                config = new Config(this);
+                loadClass = "config";
+            }
+            case 4 -> {
+                player = new Player(this, keyH);
+                loadClass = "player";
+            }
+            case 6 -> {
+                aSetter = new AssetSetter(this);
+                loadClass = "asset setter";
+            }
+            case 7 -> {
+                eHandler = new EventHandler(this);
+                loadClass = "event handler";
+            }
+            case 8 -> {
+                cChecker = new CollisionChecker(this);
+                loadClass = "collision checker";
+            }
+            case 9 -> {
+                cDetector = new CollisionDetector(this);
+                loadClass = "collision detector";
+            }
+            case 10 -> {
+                eManager = new EnvironmentManager(this);
+                loadClass = "environment manager";
+            }
         }
+        log.scratch("classes loading", "Loading "+loadClass+" takes");
 
         loadCount++;
         if (loadCount > maxLoadBar) {
             CLASSES_INIT = true;
             loading = false;
             gameState = Constants.titleState;
+            log.info("classes are loaded successfully");
         }
+
+
     }
     private void setAssets() {
-        
+        long start = System.currentTimeMillis();
         aSetter.setNPC();
         aSetter.setMonster();
         aSetter.setObject();
@@ -160,6 +219,8 @@ public class GamePanel extends JPanel implements Runnable
         aSetter.setInteractiveTile();
         eManager.setUp();
         config.loadConfig();
+        long end = System.currentTimeMillis();
+        log.info("asset settings completed in "+(end - start) + " ms");
     }
     public void startGameThread()
     {
@@ -169,16 +230,26 @@ public class GamePanel extends JPanel implements Runnable
     }
     public void run()
     {
-        log.log(Level.INFO, "Game Starts: "+System.currentTimeMillis());
+        log.debug("Game Starts loading resources");
+        long start = System.currentTimeMillis();
         while (!loading) {
             updateLoadingScreen();
             repaint();
         }
+        long end = System.currentTimeMillis();
+        log.info("all resources loaded in " + (end - start) + " ms");
 
         double drawInterval = (double) 1000000000 / Constants.FPS;
         double nextDrawTime = System.nanoTime() + drawInterval;
-        log.log(Level.INFO, "Game loop starts: "+System.currentTimeMillis());
+        log.info("Game loop starts..");
+
+        int loopFrameCounter = 0;
+        log.scratch("the_game_is_start_now", "now game starts");
         while (gameThread != null) {
+
+            if (this.isPlayState()) {
+                gameTime.update();
+            }
 
             update();
 
@@ -188,7 +259,7 @@ public class GamePanel extends JPanel implements Runnable
                 double remainingTime = nextDrawTime - System.nanoTime();
                 remainingTime = remainingTime/1000000;
 
-                if(remainingTime < 0){
+                if(remainingTime < 0) {
                     remainingTime = 0;
                 }
 
@@ -196,7 +267,7 @@ public class GamePanel extends JPanel implements Runnable
 
                 nextDrawTime = nextDrawTime + drawInterval;
             } catch (InterruptedException e) {
-                log.log(Level.WARNING, "Game run error"+e.getMessage());
+                log.error("Game run error :"+e.getMessage());
             }
         }
     }
@@ -207,78 +278,73 @@ public class GamePanel extends JPanel implements Runnable
             // NOTHING TO DO
         }
         // PLAY STATE
-        else if(gameState == Constants.playState) {
+        else if(this.isPlayState()) {
 
             // PLAYER
             player.update();
 
-            int maxLen  = Calculate.getMaxInt(
-                            npc[0].length, 
-                            animal[0].length, 
-                            drop[0].length, 
-                            monster[0].length, 
-                            projectile[currentMapNum].length, 
-                            iTile[currentMapNum].length
-                        );
+            // Get the lists for the current map
+            List<Entity> currentMonsters = monster.get(currentMap);
+            List<Entity> currentDrops = drop.get(currentMap);
+            List<Entity> currentNPCs = npc.get(currentMap);
+            List<Entity> currentAnimals = animal.get(currentMap);
+            List<Entity> currentProjectiles = projectile.get(currentMap);
+            List<InteractiveTile> currentITiles = iTile.get(currentMap);
 
-            // UPDATE NPC
-            for(int i=0; i < maxLen; i++) {
-                // UPDATE NPC
-                if(i < npc[currentMapNum].length) {
-                    if(npc[currentMapNum][i] != null) {
-                        npc[currentMapNum][i].update();
-                    }
-                }
+            // UPDATE MONSTERS (using an iterator to safely remove dead ones)
+            Iterator<Entity> monsterIter = currentMonsters.iterator();
+            while (monsterIter.hasNext()) {
+                Entity m = monsterIter.next();
+                if (m.alive && !m.dying) {
+                    m.update();
+                } else if (!m.alive) {
+                    currentDrops.add(m.getDrop()); // Add drop to the drop list
+                    ui.addMessage("monster dead : " + m.name);
+                    monsterIter.remove(); // Remove dead monster from the list
 
-                // UPDATE ANIMAL
-                if(i < animal[currentMapNum].length) {
-                    if(animal[currentMapNum][i] != null) {
-                        animal[currentMapNum][i].update();
-                    }
-                }
-
-                // UPDATE DROP
-                if(i < drop[currentMapNum].length) {
-                    if(drop[currentMapNum][i] != null) {
-                        if(drop[currentMapNum][i].alive && !drop[currentMapNum][i].dying) {
-                            drop[currentMapNum][i].update();
-                        }
-                        else if(!drop[currentMapNum][i].alive) {
-                            drop[currentMapNum][i] = null;
-                        }
-                    }
-                }
-
-                // UPDATE MONSTER
-                if(i < monster[currentMapNum].length) {
-                    if(monster[currentMapNum][i] != null) {
-                        if(monster[currentMapNum][i].alive && !monster[currentMapNum][i].dying) {
-                            monster[currentMapNum][i].update();
-                        }
-                        if(!monster[currentMapNum][i].alive) {
-                            drop[currentMapNum][i] = monster[currentMapNum][i].getDrop();
-                            ui.addMessage("monster dead : " + monster[currentMapNum][i].name);
-                            monster[currentMapNum][i] = aSetter.getRedSlimeMonster(i);
-                        }
-                    }
-                }
-                // UPDATE PROJECTILE
-                if(i < projectile[currentMapNum].length) {
-                    if(projectile[currentMapNum][i] != null) {
-                        projectile[currentMapNum][i].update();
-                    }
-                    if(projectile[currentMapNum][i] != null && !projectile[currentMapNum][i].alive) {
-                        projectile[currentMapNum][i] = null;
-                    }
-                }
-                // UPDATE INTERACTIVE TILES
-                if(i < iTile[currentMapNum].length) {
-                    if(iTile[currentMapNum][i] != null) {
-                        iTile[currentMapNum][i].update();
-                    }
+                    // Optional: Respawn logic
+                    // aSetter.respawnMonster(m);
+                    // Don't just add a new one, or your list will grow forever
                 }
             }
 
+            // UPDATE NPCs
+            for (Entity n : currentNPCs) {
+                n.update();
+            }
+
+            // UPDATE ANIMALS
+            for (Entity a : currentAnimals) {
+                a.update();
+            }
+
+            // UPDATE PROJECTILES
+            Iterator<Entity> projIter = currentProjectiles.iterator();
+            while (projIter.hasNext()) {
+                Entity p = projIter.next();
+                p.update();
+                if (!p.alive) {
+                    projIter.remove(); // Remove dead projectile
+                }
+            }
+
+            // UPDATE DROPS
+            Iterator<Entity> dropIter = currentDrops.iterator();
+            while (dropIter.hasNext()) {
+                Entity d = dropIter.next();
+                if (d.alive && !d.dying) {
+                    d.update();
+                } else if (!d.alive) {
+                    dropIter.remove(); // Remove picked-up or timed-out drop
+                }
+            }
+
+            // UPDATE INTERACTIVE TILES
+            for (InteractiveTile it : currentITiles) {
+                it.update();
+            }
+
+            // UPDATE PARTICLES
             Iterator<Entity> iter = particleList.iterator();
             while (iter.hasNext()) {
                 Entity p = iter.next();
@@ -306,90 +372,25 @@ public class GamePanel extends JPanel implements Runnable
         if(gameState == Constants.titleState) {
             ui.draw(g2);
         }
-        else if(gameState > Constants.titleState) {
+        else if(gameState >= Constants.playState) {
             
             tileM.draw(g2);
             // ADD ENTITIES
             entityList.add(player);
 
-            int maxLen = 0;
-
-            maxLen = Calculate.getMaxInt(npc[0].length, 
-                animal[0].length,
-                drop[0].length, 
-                monster[0].length, 
-                projectile[0].length, 
-                iTile[0].length,
-                obj[0].length,
-                particleList.size(),
-                build[0].length);
-
-            // NPC
-            for(int i=0; i < maxLen; i++) {
-                // ADD OBJECTS
-                if(i < obj[currentMapNum].length) {
-                    if(obj[currentMapNum][i] != null) {
-                        entityList.add(obj[currentMapNum][i]);
-                    }
-                }
-                // ADD DROP
-                if(i < drop[currentMapNum].length) {
-                    if(drop[currentMapNum][i] != null) {
-                        entityList.add(drop[currentMapNum][i]);
-                    }
-                }
-                // ADD MONSTER
-                if(i < monster[currentMapNum].length) {
-                    if(monster[currentMapNum][i] != null) {
-                        entityList.add(monster[currentMapNum][i]);
-                    }
-                }
-                // ADD ANIMAL
-                if(i < animal[currentMapNum].length) {
-                    if(animal[currentMapNum][i] != null) {
-                        entityList.add(animal[currentMapNum][i]);
-                    }
-                }
-                // ADD PROJECTILE
-                if(i < projectile[currentMapNum].length) {
-                    if(projectile[currentMapNum][i] != null) {
-                        entityList.add(projectile[currentMapNum][i]);
-                    }
-                }
-                // ADD PARTICLE
-                if(i < particleList.size()) {
-                    if(particleList.get(i) != null) {
-                        entityList.add(particleList.get(i));
-                    }
-                }
-                // ADD NPC
-                if(i < npc[currentMapNum].length) {
-                    if(npc[currentMapNum][i] != null) {
-                        entityList.add(npc[currentMapNum][i]);
-                    }
-                }
-                // ADD BUILD
-                if(i < build[currentMapNum].length) {
-                    if(build[currentMapNum][i] != null) {
-                        entityList.add(build[currentMapNum][i]);
-                    }
-                }
-                // ADD INTERACTIVE TILE
-                if(i < iTile[currentMapNum].length) {
-                    if(iTile[currentMapNum][i] != null) {
-                        entityList.add(iTile[currentMapNum][i]);
-                    }
-                }
-            }
+            // Just add all entities from the lists for the current map
+            entityList.addAll(obj.get(currentMap));
+            entityList.addAll(drop.get(currentMap));
+            entityList.addAll(monster.get(currentMap));
+            entityList.addAll(animal.get(currentMap));
+            entityList.addAll(projectile.get(currentMap));
+            entityList.addAll(particleList);
+            entityList.addAll(npc.get(currentMap));
+            entityList.addAll(build.get(currentMap));
+            entityList.addAll(iTile.get(currentMap));
 
             // SORTING ENTITY "worldY"
-            entityList.sort(new Comparator<Entity>() {
-                @Override
-                public int compare(Entity e1, Entity e2) {
-                    // this is the best choice
-                    return Integer.compare(e1.worldY + e1.solidArea.y, e2.worldY + e2.solidArea.y);
-                }
-            });
+            entityList.sort(Comparator.comparingInt(e -> e.getWorldY() + e.solidArea.y));
 
             // DRAW ALL ENTITIES
             for (Entity entity : entityList) {
@@ -399,7 +400,7 @@ public class GamePanel extends JPanel implements Runnable
             entityList.clear();
 
             // Night MODE
-            if(currentMode == Constants.NIGHT_MODE) {
+            if(currentMode == Constants.NIGHT_MODE || gameTime.isNight() || currentMap.equals(GameMap.DUNGEON)) {
                 g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
                 g2.setColor(Color.BLACK);
                 g2.fillRect(0, 0, screenWidth, screenHeight);
@@ -410,26 +411,26 @@ public class GamePanel extends JPanel implements Runnable
              eManager.draw(g2);
             // DAR GAME UI
             ui.draw(g2);
+
+            if (debug) eHandler.draw(g2);
         }
         else if(gameState == Constants.loadingState) {
             ui.draw(g2);
         }
-        
+
         g2.dispose();
     }
 
     // MUSICS
     public void playMusic(int i) {
-        music.setFile(i);
-        music.play();
-        music.loop();
+        music.play(i);
+        music.loop(i);
     }
-    public void stopMusic() {
-        music.stop();
+    public void stopMusic(int i) {
+        music.stop(i);
     }
     public void playSE(int i) {
-        se.setFile(i);
-        se.play();
+        se.play(i);
     }
     public void updateLoadingScreen() {
 
@@ -449,15 +450,14 @@ public class GamePanel extends JPanel implements Runnable
 
         if(CLASSES_INIT && CONFIG_LOAD && ASSETS_SET) {
             loading = true;
-            log.log(Level.INFO, "Game Resource loading completed: "+System.currentTimeMillis());
         }
     }
 
-    public void setCurrentMapNum(int mapNum) {
-        this.currentMapNum = mapNum;
+    public void setCurrentMap(GameMap map) {
+        this.currentMap = map;
     }
-    public int getCurrentMapNum() {
-        return this.currentMapNum;
+    public GameMap currentMap() {
+        return this.currentMap;
     }
     public int getMaxWorldCol() {
         return this.maxWorldCol;
@@ -469,14 +469,6 @@ public class GamePanel extends JPanel implements Runnable
 
     public int getMaxWorldRow() {
         return this.maxWorldRow;
-    }
-
-    public void setMaxWorldCol(int maxCol) {
-        this.maxWorldCol = maxCol;
-    }
-
-    public void setMaxWorldRow(int maxRow) {
-        this.maxWorldRow = maxRow;
     }
 
     public boolean isDebugOn() {
@@ -507,7 +499,86 @@ public class GamePanel extends JPanel implements Runnable
         this.initClasses = initClasses;
     }
 
-    public int getMaxMap() {
-        return this.maxMap;
+    public GameTime getGameTime() {
+        return this.gameTime;
+    }
+
+    public GameTimeSate getCurrentTimeSate() {
+        return gameTime.getState();
+    }
+
+    public int getGameState() {
+        return gameState;
+    }
+
+    public void setGameState(int gameState) {
+        this.gameState = gameState;
+    }
+
+    public boolean isOptionState() {
+        return this.gameState == Constants.optionState;
+    }
+
+    public boolean isCharacterState() {
+        return this.gameState == Constants.characterState;
+    }
+
+    public boolean isDialogueState() {
+        return this.gameState == Constants.dialogueState;
+    }
+
+    public boolean isPauseState() {
+        return this.gameState == Constants.pauseState;
+    }
+
+    public boolean isPlayState() {
+        return this.gameState == Constants.playState;
+    }
+
+    public boolean isTitleState() {
+        return this.gameState == Constants.titleState;
+    }
+
+    public void setPlayState() {
+        this.gameState = Constants.playState;
+    }
+
+    public void setOptionState() {
+        this.gameState = Constants.optionState;
+    }
+
+    public void setCharacterState() {
+        this.gameState = Constants.characterState;
+    }
+
+    public void setPauseState() {
+        this.gameState = Constants.pauseState;
+    }
+
+    public void setDialogueState() {
+        gameState = Constants.dialogueState;
+    }
+
+    public void setTitleState() {
+        this.gameState = Constants.titleState;
+    }
+
+    public String getRealTime() {
+        return gameTime.getRealTime();
+    }
+
+    public boolean isValidCoordinate(int col, int row) {
+        return col >= 0 && row >= 0 && col < maxWorldCol && row < maxWorldRow;
+    }
+
+    public List<Entity> getCurrentMapProjectiles() {
+        if (!projectile.containsKey(currentMap)) {
+            return new ArrayList<>();
+        }
+        return projectile.get(currentMap);
+    }
+
+    public Map<GameMap, List<Entity>> getProjectiles() {
+        return projectile;
     }
 }

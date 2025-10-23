@@ -3,7 +3,7 @@ package src.entity;
 import java.util.ArrayList;
 
 import src.main.GamePanel;
-import src.object.OBJ_Null;
+import src.entity.object.OBJ_Null;
 
 public class Inventory extends Entity{
 

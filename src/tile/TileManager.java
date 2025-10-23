@@ -1,204 +1,117 @@
 package src.tile;
 
-import java.awt.Graphics2D;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
-
-import javax.imageio.ImageIO;
+import java.util.EnumMap;
+import java.util.Map;
 
 import src.main.GamePanel;
-import src.resource.UtilityTool;
-import src.utilz.Constants;
-import src.utilz.ResPath;
+import src.resource.FileLoader;
+import src.storage.TilesStorage;
+import src.utilz.*;
+import src.utilz.enums.GameMap;
 
-public class TileManager extends Tile {
-    GamePanel gp;
-    public Tile[][] tile;
-    public int[][][] mapTileNum;
-    boolean drawPath = false;
+public class TileManager {
 
-    ArrayList<String> filenames = new ArrayList<>();
-    ArrayList<String> collisionStatus = new ArrayList<>();
+    private final CustomLogging log = CustomLogging.instance(getClass().getName());
 
-    BufferedImage image;
-    public String currentMap = ResPath.Map.defaultMap;
+    private final GamePanel gp;
+    private final Map<GameMap, Tile[]> tile = new EnumMap<>(GameMap.class);
+    private final int[][][] allMaps;
 
-    public final String defaultTileData = ResPath.Map.worldTileDateTxt;
-    public final String dungeonTileData = ResPath.Map.dungeonTileDateTxt;
-    public String currentTileData = defaultTileData;
-
+    public String currentMapPath = GameSpritePath.Map.defaultMap;
 
     public TileManager(GamePanel gp)
     {
         this.gp = gp;
-        // DEBUG
-        if(gp.isDebugOn()) System.out.println("Start Load : TileManager class");
 
-        tile = new Tile[gp.getMaxMap()][];
-        // mapTileNum = new int[gp.maxMap][gp.maxWorldCol][gp.maxWorldRow];
-        // getTileImage();
+        allMaps = new int[10][gp.getMaxWorldCol()][gp.getMaxWorldRow()];
 
         // MAP SETUP
-        mapSetUp(0, defaultTileData, "newTiles/");
-        mapSetUp(1, dungeonTileData,  "dungentTilesets/");
+        initialiseTiles(
+                GameMap.OPEN_WORLD,
+                TilesStorage.WORLD_SHEET,
+                FileLoader.instance()
+                        .readCollisionFile(
+                                GameFilePath.Map.open_world_tiles_collision,
+                                70
+                        )
+        );
 
-        loadMap(currentMap, Constants.WORLD_MAP); // MAP LOCATION AND CURRENT MAP NUM PASSED
-        loadMap(ResPath.Map.dungeonMapTxt, Constants.DUNGEON_MAP); // MAP LOCATION AND CURRENT MAP NUM PASSED
-        
-        // DEBUG
-        if(gp.isDebugOn()) System.out.println("Start Load : TileManager class");
-    }
-    public void mapSetUp(int mapNum, String tileData, String location) {
-        
-        // READ TILE DATA FILE
-        InputStream is = getClass().getResourceAsStream(tileData);
-        if(is == null) {
-            System.out.println("Error: is is Null");
-            return;
-        }
-        BufferedReader br = new BufferedReader(new InputStreamReader(is));
+        initialiseTiles(
+                GameMap.DUNGEON,
+                TilesStorage.DUNGEON_SHEET,
+                FileLoader.instance()
+                        .readCollisionFile(
+                                GameFilePath.Map.dungeon_tiles_collision,
+                                70
+                        )
+        );
 
-        // GETTING TILE NAMES AND COLLISION INFO FROM THE FILE
-        String line;
-        try {
-            while ((line = br.readLine()) != null) {
-                filenames.add(line);
-                collisionStatus.add(br.readLine());
-            }
-
-        }  catch (IOException e) {
-            System.out.println("Error reading tile data file: " + tileData);
-        }
-        
-
-        // INITIALIZE TILE ARRAY BASED ON THE FILENAMES SIZE
-        tile[mapNum] = new Tile[filenames.size()];
-        getTileData(mapNum, location); // MUST PASS THE LOCATION OF TILES
-
-        // GET THE MAX COL OR MAX ROW
-        is = getClass().getResourceAsStream(currentMap);
-        if(is == null) {
-            System.out.println("Error: is is Null");
-            return;
-        }
-        br = new BufferedReader(new InputStreamReader(is));
-        try {
-            
-            line = br.readLine();
-            String[] maxTile = line.trim().split(" ");
-
-            gp.setMaxWorldCol(maxTile.length);
-            gp.setMaxWorldRow(maxTile.length);
-
-            mapTileNum = new int[gp.getMaxMap()][gp.maxWorldCol][gp.maxWorldRow];
-
-            br.close();
-
-        } catch (IOException e) {
-            System.out.println("Error reading map data file: " + currentMap);
-            System.out.println(e.getMessage());
-        }
-        finally {
-            try {
-                br.close();
-            } catch (IOException e) {
-                System.err.print(e);
-            }
-        }
-        filenames.clear();
-        collisionStatus.clear();
-    }
-    public void getTileData(int map, String location) {
-        for(int i = 0; i < filenames.size(); i++) {
-            String fileName;
-            boolean collision;
-
-            // GET A FILE NAME 
-            fileName = filenames.get(i);
-
-            // GET A COLLISION STATUS
-            collision = collisionStatus.get(i).equals("true");
-
-            setup(map, i, location + fileName, collision);
-        }
+        loadMap(currentMapPath, Constants.WORLD_MAP); // MAP LOCATION AND CURRENT MAP NUM PASSED
+        loadMap(GameSpritePath.Map.dungeonMapTxt, Constants.DUNGEON_MAP); // MAP LOCATION AND CURRENT MAP NUM PASSED
     }
 
-    public void setup(int map, int index, String imagePath, boolean collision) {
-        if (map < 0 || map >= tile.length || index < 0 || index >= tile[map].length) {
-            System.err.println("Error: Invalid map or index: " + map + ", " + index);
+    private void initialiseTiles(GameMap map, BufferedImage[] worldTiles, boolean[] collision) {
+
+        if (worldTiles == null || collision == null) {
+            log.error("Resource is not loaded error");
             return;
         }
 
-        try (InputStream imageStream = getClass().getResourceAsStream(ResPath.Map.tilesPrePath + imagePath)) {
-            if (imageStream == null) {
-                System.err.println("Error: Tile image not found: " + imagePath + " (map " + map + ", index " + index + ")");
-                return;
+        Tile[] currentMap = new Tile[worldTiles.length];
+        for (int i=0; i < currentMap.length; i++) {
+            if (i < collision.length) {
+                currentMap[i] = new Tile(worldTiles[i], collision[i]);
             }
-
-            BufferedImage image = ImageIO.read(imageStream);
-            if (image == null) {
-                System.err.println("Error: Failed to decode image: " + imagePath + " (map " + map + ", index " + index + ")");
-                return;
-            }
-
-            UtilityTool uTool = new UtilityTool();
-
-            Tile newTile = new Tile();
-            newTile.image = uTool.scaleImage(image, gp.tileSize, gp.tileSize);
-            newTile.collision = collision;
-
-            tile[map][index] = newTile;
-
-        } catch (IOException e) {
-            System.err.println("Error loading tile image: " + imagePath + " (map " + map + ", index " + index + ")");
-            e.printStackTrace();
         }
+        this.tile.put(map, currentMap);
     }
 
     public void loadMap(String mapPath, int map) {
-        try (InputStream is = getClass().getResourceAsStream(mapPath);
-            BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+        try (InputStream is = getClass().getResourceAsStream(mapPath)) {
+            assert is != null;
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
 
-            for (int row = 0; row < gp.maxWorldRow; row++) {
-                String line = br.readLine();
-                if (line == null) {
-                    System.err.println("Error: Unexpected end of map file at row " + row);
-                    break;
-                }
+                for (int row = 0; row < gp.maxWorldRow; row++) {
+                    String line = br.readLine();
+                    if (line == null) {
+                        log.warn("Error: Unexpected end of map file at row " + row);
+                        break;
+                    }
 
-                String[] numbers = line.trim().split("\\s+"); // handles multiple spaces
-                if (numbers.length < gp.maxWorldCol) {
-                    System.err.println("Warning: Row " + row + " has fewer columns (" +
-                                    numbers.length + ") than expected (" + gp.maxWorldCol + ")");
-                }
+                    String[] numbers = line.trim().split("\\s+"); // handles multiple spaces
+                    if (numbers.length < gp.maxWorldCol) {
+                        log.warn("Warning: Row " + row + " has fewer columns (" +
+                                numbers.length + ") than expected (" + gp.maxWorldCol + ")");
+                    }
 
-                for (int col = 0; col < gp.maxWorldCol && col < numbers.length; col++) {
-                    try {
-                        int num = Integer.parseInt(numbers[col]);
-                        mapTileNum[map][col][row] = num;
-                    } catch (NumberFormatException e) {
-                        System.err.println("Invalid number at row " + row + ", col " + col + ": " + numbers[col]);
-                        mapTileNum[map][col][row] = 0; // fallback
+                    for (int col = 0; col < gp.maxWorldCol && col < numbers.length; col++) {
+                        try {
+                            int num = Integer.parseInt(numbers[col]);
+                            allMaps[map][col][row] = num;
+                        } catch (NumberFormatException e) {
+                            log.warn("Invalid number at row " + row + ", col " + col + ": " + numbers[col]);
+                            allMaps[map][col][row] = 0; // fallback
+                        }
                     }
                 }
-            }
 
+            }
         } catch (IOException e) {
-            System.err.println("Error reading map file: " + mapPath);
-            System.out.println(e.getMessage());
+            log.error("reading map file \"" + mapPath+"\" "+e.getMessage());
         }
     }
 
     public void draw(Graphics2D g2) {
-        int mapNum = gp.getCurrentMapNum();
         int tileSize = gp.tileSize;
 
-        int playerWorldX = gp.player.worldX;
-        int playerWorldY = gp.player.worldY;
+        int playerWorldX = gp.player.getWorldX();
+        int playerWorldY = gp.player.getWorldY();
         int playerScreenX = gp.player.screenX;
         int playerScreenY = gp.player.screenY;
 
@@ -208,17 +121,20 @@ public class TileManager extends Tile {
         int worldColEnd = worldColStart + gp.maxScreenCols + 2;
         int worldRowEnd = worldRowStart + gp.maxScreenRows + 2;
 
+        GameMap currentMap = gp.currentMap();
+        Tile[] tiles = this.tile.get(currentMap);
+
         for (int col = worldColStart; col <= worldColEnd; col++) {
-            if (col < 0 || col >= mapTileNum[mapNum].length) continue;
+            if (col < 0 || col >= allMaps[gp.currentMap().ordinal()].length) continue;
 
             for (int row = worldRowStart; row <= worldRowEnd; row++) {
-                if (row < 0 || row >= mapTileNum[mapNum][col].length) continue;
+                if (row < 0 || row >= allMaps[gp.currentMap().ordinal()][col].length) continue;
 
-                int tileNum = mapTileNum[mapNum][col][row];
-                if (tileNum < 0 || tileNum >= tile[mapNum].length) continue;
+                int tileNum = allMaps[gp.currentMap().ordinal()][col][row];
+                if (tileNum < 0 || tileNum >= tiles.length) continue;
 
-                Tile t = tile[mapNum][tileNum];
-                if (t == null || t.image == null) continue;
+                Tile t = tiles[tileNum];
+                if (t == null || t.image() == null) continue;
 
                 int screenX = col * tileSize - playerWorldX + playerScreenX;
                 int screenY = row * tileSize - playerWorldY + playerScreenY;
@@ -229,11 +145,24 @@ public class TileManager extends Tile {
                     continue;
                 }
 
-                g2.drawImage(t.image, screenX, screenY, null);
+                g2.drawImage(t.image(), screenX, screenY, null);
 
-                if (gp.isDebugOn()) g2.drawRect(screenX, screenY, gp.tileSize, gp.tileSize);
+                if (gp.isDebugOn()) {
+                    g2.setColor(GameColors.SOLID_TILE);
+                    if (t.collision()) g2.fillRect(screenX, screenY, gp.tileSize, gp.tileSize);
+
+                    g2.setColor(Color.BLACK);
+                    g2.drawRect(screenX, screenY, gp.tileSize, gp.tileSize);
+                }
             }
         }
     }
-    
+
+    public int[][][] getAllMaps() {
+        return this.allMaps;
+    }
+
+    public Map<GameMap, Tile[]> getTile() {
+        return this.tile;
+    }
 }

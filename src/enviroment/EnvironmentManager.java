@@ -2,27 +2,20 @@ package src.enviroment;
 
 import java.awt.Graphics2D;
 
+import src.utilz.enums.GameTimeSate;
 import src.main.GamePanel;
 
-public class EnvironmentManager extends Enviroment {
+public class EnvironmentManager extends Environment {
 
-    GamePanel gp;
-    Lighting lighting;
+    private Lighting lighting;
 
     public EnvironmentManager(GamePanel gp) {
         super(gp);
-        // DEBUG
-        if(gp.isDebugOn()) System.out.println("Star Load : EnvironmentManager class");
-        
-        this.gp = gp;
-
-        // DEBUG
-        if(gp.isDebugOn()) System.out.println("End Load : EnvironmentManager class");
     }
     public void setUp() {
-        // lighting = new Lighting(gp, 700);
+         lighting = new Lighting(gp, 700);
     }
     public void draw(Graphics2D g2) {
-        // lighting.draw(g2);
+         if (gp.getCurrentTimeSate() == GameTimeSate.NIGHT) lighting.draw(g2);
     }
 }

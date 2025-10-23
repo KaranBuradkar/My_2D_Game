@@ -2,9 +2,9 @@ package src.tile;
 
 import java.awt.image.BufferedImage;
 
-public class Tile {
+public record Tile(BufferedImage image, boolean collision) {
 
-    public BufferedImage image;
-    public boolean collision = false;
-
+    public String toString() {
+        return "collision: "+collision;
+    }
 }

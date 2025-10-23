@@ -1,53 +1,49 @@
 package src.entity;
 
-import java.awt.AlphaComposite;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
+import java.util.Map;
 import java.util.Objects;
 
-import javax.imageio.ImageIO;
-
+import src.pathFindingStrategy.Node;
+import src.pathFindingStrategy.PathFindingStrategy;
+import src.wanderStrategy.WanderStrategy;
 import src.main.GamePanel;
 import src.resource.UtilityTool;
-import src.utilz.EntityDirection;
-import src.utilz.EntityType;
+import src.utilz.enums.EntityDirection;
+import src.utilz.enums.EntityType;
 
-import static src.utilz.EntityDirection.*;
+import static src.utilz.enums.EntityDirection.*;
 
-public abstract class Entity {
+public abstract class Entity extends AbstractEntity{
 
-    public GamePanel gp;
-    public BufferedImage image0, image1, image2;
     public boolean collision;
-    public int entityWidth = 48;
-    public int entityHeight = 48;
-    public int scaledTimes = 1;
+    public int scaledSize = 1;
     public int animationSpeed = 10;
 
+    // BEHAVIOUR
+    protected PathFindingStrategy pathFinder;
+    // The "brain" for wandering wanderStrategy
+    protected WanderStrategy wanderStrategy;
+
     // IMAGES
-    public BufferedImage up1, up2, up3, up4, 
-    down1, down2, down3, down4, 
-    left1, left2, left3, left4, 
-    right1, right2, right3, right4, 
-    ideal1, ideal2, ideal3, ideal4;
+    protected Map<EntityDirection, BufferedImage[]> animations;
+    protected Map<EntityDirection, BufferedImage[]> spriteShadow;
     public BufferedImage[] dyingSprite;
+    protected final BufferedImage[] shadowSprite = new BufferedImage[4];
+    protected final BufferedImage[][] eatingSprite = new BufferedImage[4][4];
     public BufferedImage attackUp1, attackUp2, attackDown1, attackDown2, attackLeft1, attackLeft2, attackRight1, attackRight2;
-    // SOLID AREA
-    public int solidAreaDefaultX, solidAreaDefaultY;
-    public Rectangle solidArea = new Rectangle(0, 0, 48, 48);
-    public Rectangle attackArea = new Rectangle(0, 0, 0, 0);
 
     // DIALOGUES
     int dialogueIndex = 0;
     public String[] dialogues = new String[20];
 
+    protected int goalCol;
+    protected int goalRow;
+
     // STATES
-    public int worldX = 0, worldY = 0;
-    public EntityDirection direction = DOWN;
+    public EntityDirection knockbackDirection;
+    public EntityDirection direction;
     public int spriteNum = 1;
     public boolean collisionOn = false;
     public boolean invincible = false;
@@ -63,8 +59,6 @@ public abstract class Entity {
     public boolean canJump = false;
     public boolean knockBack = false;
 
-    // COUNTER
-    public int animalActionCounter = 0;
     public int spriteCounter = 0;
     public int actionLockCounter = 0;
     public int invincibleCounter = 0;
@@ -96,18 +90,20 @@ public abstract class Entity {
     public Entity currentWeapon;
     public Entity currentShield;
     public Projectile projectile;
-    public Entity currentLight;
+    protected static final UtilityTool uTool = UtilityTool.instance();
 
     // ITEM ATTRIBUTES
     public int attackValue;
     public int knockBackPower = 0;
+    public int userKnockBackPower = 0;
     public int defenseValue;
     public String description = "item";
     public int useCost;
     public int lightRadius;
 
     public Entity(GamePanel gp) {
-        this.gp = gp;
+        super(gp);
+        setAnyDirection();
     }
 
     public void checkCollision() {
@@ -119,7 +115,7 @@ public abstract class Entity {
         int buildIndex = gp.cChecker.checkEntity(this, gp.build);
         int animalIndex = gp.cChecker.checkEntity(this, gp.animal);
         int objIndex = gp.cChecker.checkEntity(this, gp.obj);
-        gp.cChecker.checkEntity(this, gp.iTile);
+        gp.cChecker.checkInteractiveTile(this, gp.iTile);
         boolean contactPlayer = gp.cChecker.checkPlayer(this);
 
         if (this.type == EntityType.MONSTER) {
@@ -127,12 +123,7 @@ public abstract class Entity {
                 this.direction = IDEAL;
             }
             if (objIndex != 999 || buildIndex != 999) {
-                switch (direction) {
-                    case UP -> direction = DOWN;
-                    case DOWN -> direction = UP;
-                    case LEFT -> direction = RIGHT;
-                    case RIGHT -> direction = LEFT;
-                }
+                direction = oppositeDirection(direction);
             }
         }
 
@@ -158,52 +149,96 @@ public abstract class Entity {
             }
         }
     }
+
     public void update() {
 
-        if(knockBack) {
-            checkCollision();
+        // If knock back is on
+        if(knockBack) this.knockBackLogic();
+        // Regular Logic
+        else this.updateAI();
 
-            knockBackCounter++;
-            if(knockBackCounter == 10 || collisionOn) {
-                knockBackCounter = 0;
-                knockBack = false;
-                speed = defaultSpeed;
+        // sprite change on each 12 frame
+        manageSpriteCounter();
+
+        // THIS NEEDS TO BE OUTSIDE OF KEY IF STATEMENT
+        handleInvincible();
+    }
+
+    // This is your main updateAI. It should NOT be overridden.
+    // You might want to rename it to something like 'runAIFrame()'
+    protected void updateAI() {
+
+        // 1. "Think": Let the subclass decide what to do (e.g., set direction)
+        setAction();
+
+        // 2. "React": Check for collisions based on that decision
+        checkCollision();
+
+        // 3. "Act": Perform the movement
+        if (collisionOn) {
+            // Simple reaction: pick a new direction
+            setAnyDirection();
+        }
+        // IF COLLISION IS FALSE, PLAYER CAN MOVE
+        else {
+            switch (direction) {
+                case UP: worldY -= speed; break;
+                case DOWN: worldY += speed; break;
+                case LEFT: worldX -= speed; break;
+                case RIGHT: worldX += speed; break;
             }
-            else {
-                // IF COLLISION IS FALSE, PLAYER CAN MOVE
-                switch (gp.player.direction) {
-                    case UP: worldY -= speed; break;
-                    case DOWN: worldY += speed; break;
-                    case LEFT: worldX -= speed; break;
-                    case RIGHT: worldX += speed; break;
-                }
-            }
+        }
+    }
+
+    /**
+     * The "Brain" of the entity. Subclasses (like monsters and NPCs)
+     * MUST override this method to implement their specific logic.
+     */
+    protected void setAction() {
+        // Default behavior for a "dumb" entity:
+        // Stand still, or pick a random direction every 2 seconds.
+        actionLockCounter++;
+        if(actionLockCounter > 120) {
+            setAnyDirection();
+            actionLockCounter = 0;
+        }
+    }
+
+    protected void knockBackLogic() {
+        EntityDirection original = direction;
+        direction = knockbackDirection;
+        checkCollision();
+
+        knockBackCounter++;
+        if(knockBackCounter >= 10 || collisionOn) {
+            knockBackCounter = 0;
+            knockBack = false;
+            speed = defaultSpeed;
         }
         else {
-
-            setAction();
-            checkCollision();
-
             // IF COLLISION IS FALSE, PLAYER CAN MOVE
-            if(!collisionOn) {
-                switch (direction) {
-                    case UP: worldY -= speed; break;
-                    case DOWN: worldY += speed; break;
-                    case LEFT: worldX -= speed; break;
-                    case RIGHT: worldX += speed; break;
-
-                    case UP_LEFT: worldX -= digonalSpeed; worldY += defaultSpeed; break;
-                    case UP_RIGHT: worldX += digonalSpeed; worldY += defaultSpeed; break;
-                    case DOWN_LEFT: worldX -= digonalSpeed; worldY -= defaultSpeed; break;
-                    case DOWN_RIGHT: worldX += digonalSpeed; worldY -= defaultSpeed; break;
-                }
+            switch (direction) {
+                case UP: worldY -= speed; break;
+                case DOWN: worldY += speed; break;
+                case LEFT: worldX -= speed; break;
+                case RIGHT: worldX += speed; break;
             }
         }
+        direction = original;
+    }
 
-        if(collisionOn) {
-            this.actionLockCounter = 120;
+    protected void handleInvincible() {
+        // THIS NEEDS TO BE OUTSIDE OF KEY IF STATEMENT
+        if(invincible) {
+            invincibleCounter++;
+            if(invincibleCounter > 10) {
+                invincible = false;
+                invincibleCounter = 0;
+            }
         }
+    }
 
+    protected void manageSpriteCounter() {
         // sprite change on each 12 frame
         spriteCounter++;
         if(spriteCounter > animationSpeed) {
@@ -217,116 +252,123 @@ public abstract class Entity {
                 }
             }
         }
-
-        // THIS NEEDS TO BE OUTSIDE OF KEY IF STATEMENT
-        if(invincible) {
-            invincibleCounter++;
-            if(invincibleCounter > 20) {
-                invincible = false;
-                invincibleCounter = 0;
-            }
-        }
     }
-   
+
     public void draw(Graphics2D g2) {
 
-        BufferedImage image = null;
-        int screenX = worldX - gp.player.worldX + gp.player.screenX;
-        int screenY = worldY - gp.player.worldY + gp.player.screenY;
+        // Pre-validation sprint present in the screen window
+        if (!presentInScreen()) return;
 
-        if(worldX + entityWidth > gp.player.worldX - gp.player.screenX 
-        && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX 
-        && worldY + entityHeight > gp.player.worldY - gp.player.screenY 
-        && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY) {
+        // get Screen Coordinates
+        final int screenX = worldX - gp.player.worldX + gp.player.screenX;
+        final int screenY = worldY - gp.player.worldY + gp.player.screenY;
 
-            if(this.hasAnimation) showAnimation();
+        // Has Animation
+        if(this.hasAnimation) showAnimation();
 
-            switch (direction) {
-                case UP:
-                    if(spriteNum == 1) {image = up1;} 
-                    else if(spriteNum == 2) {image = up2;} 
-                    else if(spriteNum == 3) {image = up3;}
-                    else if(spriteNum == 4) {image = up4;}
-                    break;
+        // Sprite Selection
+        BufferedImage image = spriteSelection();
 
-                case LEFT:
-                    if(spriteNum == 1) {image = left1;} 
-                    else if(spriteNum == 2) {image = left2;} 
-                    else if(spriteNum == 3) {image = left3;} 
-                    else if(spriteNum == 4) {image = left4;}
-                    break;
+        // Dying Animation
+        if(dying) {
+            image = this.handleDyingAnimation(g2);
+        }
 
-                case RIGHT:
-                    if(spriteNum == 1) {image = right1;} 
-                    else if(spriteNum == 2) {image = right2;} 
-                    else if(spriteNum == 3) {image = right3;}
-                    else if(spriteNum == 4) {image = right4;}
-                    break;
-                
-                case IDEAL:
-                    if(spriteNum == 1) {image = ideal1;} 
-                    else if(spriteNum == 2) {image = ideal2;} 
-                    else if(spriteNum == 3) {image = ideal3;} 
-                    else if(spriteNum == 4) {image = ideal4;}
-                    break;
+        // DRAW ENTITY
+        if (image == null) image = animations.get(DOWN)[0]; // Avoid rest condition
+        if(this.invincible) {
+            setAlphaValue(g2, 0.5f);
+        }
 
-                default : if(spriteNum == 1) {image = down1;} 
-                    else if(spriteNum == 2) {image = down2;} 
-                    else if(spriteNum == 3) {image = down3;} 
-                    else if(spriteNum == 4) {image = down4;}
-                    break;
-            }
-            if(image == null) {
-                image = down1;
-            }
-            // HP BAR DRAW
-            if(hpBarOn) this.showHealthBar(g2, screenX, screenY);
-            if(this.hasShadow) drawShadow(g2, screenX, screenY, this.solidArea.width);
+        // Has shadow
+        if(this.hasShadow) {
+            this.drawShadow(g2, screenX, screenY, this.solidArea.width);
+        }
 
-            // Dying ANIMATION
-            if(type == EntityType.MONSTER && dying) {
-                // sprite change on each 12 frame
-                if(dyingSprite != null && dyingSprite[spriteNum] != null) {
-                    spriteCounter++;
-                    if(spriteCounter >= 4) {
-                        spriteCounter = 0;
-                        spriteNum++;
-                        if(spriteNum == dyingSprite.length-1) {
-                            alive = false;
-                        }
-                    }
+        // Draw jump sprite
+        if (canJump) this.drawJumpSprite(g2, image, screenX, screenY);
+            // Draw Normal Sprite
+        else g2.drawImage(image, screenX, screenY, null);
 
-                    image = dyingSprite[spriteNum];
-                } else dyingAnimation(g2);
-            }
+        // RESET ALPHA
+        setAlphaValue(g2, 1f);
 
-            // DRAW ENTITY
-            if(image != null) {
+        // HP BAR DRAW
+        if(hpBarOn) this.showHealthBar(g2, screenX, screenY);
 
-                if(this.invincible) {
-                    changeAlpha(g2, 0.5f);
-                }
-
-                if((canJump && !Objects.equals(direction, IDEAL)) && (spriteNum == 2 || spriteNum == 3)) screenY -= 7;
-                g2.drawImage(image, screenX, screenY, null);
-            }
-
-            // RESET ALPHA
-            changeAlpha(g2, 1f);
-
-            // DEBUG
-            // g2.setColor(Color.RED);
-            // g2.drawRect(screenX + solidArea.x, screenY + solidArea.y, solidArea.width, solidArea.height);
-            if (onPath)  g2.fillRect(screenX, screenY, 10, 10);
+        // DEBUG
+        if (gp.isDebugOn()) {
+            this.drawDebug(g2, screenX, screenY);
         }
     }
 
-    public void setAction() {}
-    public void damageReaction() {}
-    public void animalAction() {}
-    public void changeDirection() {}
-    public void damagePlayer(int attack, int knockBackPower) {
-        knockBack(knockBackPower);
+    private boolean presentInScreen() {
+        return worldX + entityWidth > gp.player.worldX - gp.player.screenX
+                && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX
+                && worldY + entityHeight > gp.player.worldY - gp.player.screenY
+                && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY;
+    }
+
+    private BufferedImage handleDyingAnimation(Graphics2D g2) {
+        // sprite change on each 12 frame
+        if(dyingSprite != null && dyingSprite[spriteNum] != null) {
+            spriteCounter++;
+            if(spriteCounter >= 4) {
+                spriteCounter = 0;
+                spriteNum++;
+                if(spriteNum == dyingSprite.length-1) {
+                    alive = false;
+                }
+            }
+            return dyingSprite[spriteNum];
+        } else dyingAlphaChange(g2);
+        return animations.get(DOWN)[0];
+    }
+
+    private void drawJumpSprite(Graphics2D g2, BufferedImage image, int screenX, int screenY) {
+        if((!Objects.equals(direction, IDEAL)) && (spriteNum == 2 || spriteNum == 3)) {
+            g2.drawImage(image, screenX, screenY - 7, null);
+        }
+    }
+
+    protected BufferedImage spriteSelection() {
+        BufferedImage[] frames = animations.get(direction);
+
+        // Default to 'DOWN' or 'IDEAL' if the current direction has no animation
+        if (frames == null) {
+            frames = animations.get(DOWN);
+        }
+
+        // Use spriteNum (1-4) as an index (0-3)
+        int frameIndex = spriteNum - 1;
+        if (frameIndex < 0 || frameIndex >= frames.length) {
+            frameIndex = 0; // Default to the first frame if out of bounds
+        }
+
+        return frames[frameIndex];
+    }
+
+    protected void drawDebug(Graphics2D g2, int x, int y) {
+        g2.setColor(Color.red);
+        g2.drawRect(x+solidArea.x, y + solidArea.y, solidArea.width, solidArea.height);
+
+        if (pathFinder != null) pathFinder.drawPath(g2);
+    }
+
+    public void setAnyDirection() {
+        switch (gp.random.nextInt(40) / 10) {
+            case 0 -> direction = DOWN;
+            case 1 -> direction = UP;
+            case 2 -> direction = LEFT;
+            case 3 -> direction = RIGHT;
+        }
+    }
+    protected void damagePlayer(int attack, int knockBackPower) {
+        if (direction.equals(IDEAL)) direction = getEntityDirection();
+        gp.player.direction = oppositeDirection(direction);
+
+        knockBack(gp.player, knockBackPower, direction);
+        knockBack(this, gp.player.knockBackPower, oppositeDirection(direction));
         if(!gp.player.invincible) {
             if(onPath) onPath = false;
             gp.player.life -= attack;
@@ -335,7 +377,7 @@ public abstract class Entity {
             if(gp.player.life < 0) gp.player.life = 0;
         }
     }
-    public void showHealthBar(Graphics2D g2, int screenX, int screenY) {
+    protected void showHealthBar(Graphics2D g2, int screenX, int screenY) {
 
         if(this.type == EntityType.ANIMAL || this.type == EntityType.MONSTER) {
             double oneScale = (double)gp.tileSize/maxLife;
@@ -355,94 +397,51 @@ public abstract class Entity {
 
             if(invincible) {
                 hpBarOn = true;
-                changeAlpha(g2, 0.4f);
-            }
-        }
-    }
-    public void searchPath(int goalCol, int goalRow) {
-        int startCol = (worldX + solidArea.x) / gp.tileSize;
-        int startRow = (worldY + solidArea.y) / gp.tileSize;
-
-        gp.pFinder.setNodes(startCol, startRow, goalCol, goalRow, this);
-
-        if(gp.pFinder.search()) {
-
-            // NEXT WorldX AND WorldY
-            int nextX = gp.pFinder.pathList.getFirst().col * gp.tileSize;
-            int nextY = gp.pFinder.pathList.getFirst().row * gp.tileSize;
-
-            // Entity's solidArea position
-            int enLeftX = worldX + solidArea.x;
-            int enRightX = worldX + solidArea.x + solidArea.width;
-            int enTopY = worldY + solidArea.y;
-            int enBottomY = worldY + solidArea.y + solidArea.height;
-
-            if(enTopY > nextY && enLeftX >= nextX && enRightX < nextX + gp.tileSize) {
-                direction = UP;
-            }
-            else if(enTopY < nextY && enLeftX >= nextX && enRightX < nextX + gp.tileSize) {
-                direction = DOWN;
-            }
-            else if(enTopY >= nextY && enBottomY < nextY + gp.tileSize) {
-                if(enLeftX > nextX) {
-                    direction = LEFT;
-                }
-                else if(enLeftX < nextX) {
-                    direction = RIGHT;
-                }
-            }
-            else if(enTopY > nextY && enLeftX > nextX) {
-                // UP OR LEFT
-                direction = UP;
-                checkCollision();
-                if(collisionOn) {
-                    direction = LEFT;
-                }
-            }
-            else if(enTopY > nextY && enLeftX < nextX) {
-                // UP OR RIGHT
-                direction = UP;
-                checkCollision();
-                if(collisionOn) {
-                    direction = RIGHT;
-                }
-            }
-            else if(enTopY < nextY && enLeftX > nextX) {
-                // DOWN OR LEFT
-                direction = DOWN;
-                checkCollision();
-                if(collisionOn) {
-                    direction = LEFT;
-                }
-            }
-            else if(enTopY < nextY && enLeftX < nextX) {
-                // DOWN OR RIGHT
-                direction = DOWN;
-                checkCollision();
-                if(collisionOn) {
-                    direction = RIGHT;
-                }
-            }
-
-            int nextCol = gp.pFinder.pathList.getFirst().col;
-            int nextRow = gp.pFinder.pathList.getFirst().row;
-            if(nextCol == goalCol && nextRow == goalRow) {
-                reachedToPlayer();
+                setAlphaValue(g2, 0.4f);
             }
         }
     }
 
-    protected void reachedToPlayer() {
-        onPath = false;
+    protected void followPath() {
+        if (pathFinder == null || this.pathFinder.getPath().isEmpty()) {
+            onPath = false;
+            return;
+        }
+
+        // 1. GET THE CURRENT TARGET NODE
+        Node nextNode = this.pathFinder.getPath().getFirst();
+        int targetCol = nextNode.col;
+        int targetRow = nextNode.row;
+
+        // 2. CHECK IF WE HAVE REACHED THE NODE
+        int currentCol = (worldX + solidArea.x + solidArea.width / 2) / gp.tileSize;
+        int currentRow = (worldY + solidArea.y + solidArea.height / 2) / gp.tileSize;
+
+        if (currentCol == targetCol && currentRow == targetRow) {
+            // We reached the node, so remove it from the path.
+            this.pathFinder.getPath().removeFirst();
+
+            // 3. IF THE PATH IS NOT FINISHED, SET THE DIRECTION FOR THE *NEXT* NODE
+            if (!this.pathFinder.getPath().isEmpty()) {
+                Node newNextNode = this.pathFinder.getPath().getFirst();
+                int newTargetCol = newNextNode.col;
+                int newTargetRow = newNextNode.row;
+
+                // Determine direction to the NEW target and store it.
+                // This now only happens ONCE per tile.
+                if (currentCol < newTargetCol) direction = RIGHT;
+                else if (currentCol > newTargetCol) direction = LEFT;
+                else if (currentRow < newTargetRow) direction = DOWN;
+                else if (currentRow > newTargetRow) direction = UP;
+
+            } else {
+                // 4. PATH IS COMPLETE
+                onPath = false;
+            }
+        }
     }
 
-    public void knockBack(int knockbackPower) {
-        gp.player.knockBack = true;
-        gp.player.speed = knockbackPower;
-        gp.player.direction = this.direction;
-        gp.playSE(gp.se.knockback);
-    }
-    public void drawShadow(Graphics2D g2, int screenX, int screenY, int shadowWidth) {
+    protected void drawShadow(Graphics2D g2, int screenX, int screenY, int shadowWidth) {
 
         if(type != EntityType.PLAYER) {
             screenX = screenX + this.solidArea.x;
@@ -454,9 +453,9 @@ public abstract class Entity {
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
         g2.fillOval(screenX, screenY, shadowWidth, 10);
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
-        
+
     }
-    public void showAnimation() {
+    protected void showAnimation() {
         // sprite change on each 12 frame
         spriteCounter++;
         if(spriteCounter > 12) {
@@ -476,7 +475,7 @@ public abstract class Entity {
         if(dialogues[dialogueIndex] == null) {
             dialogueIndex = 0;
         }
-        gp.ui.currentDialogue = dialogues[dialogueIndex];
+        gp.ui.addCurrentDialogue(dialogues[dialogueIndex]);
         dialogueIndex++;
 
         switch (gp.player.direction) {
@@ -489,64 +488,14 @@ public abstract class Entity {
     public Entity getDrop(){
         return null;
     }
-    public void dyingAnimation(Graphics2D g2) {
+    public void dyingAlphaChange(Graphics2D g2) {
         dyingCounter++;
-
-        int i = 5;
-        if(dyingCounter <= i) {changeAlpha(g2,0f);}
-        if(dyingCounter > i && dyingCounter <= i*2) {changeAlpha(g2,1f);}
-        if(dyingCounter > i*2 && dyingCounter <= i*3) {changeAlpha(g2,0f);}
-        if(dyingCounter > i*3 && dyingCounter <= i*4) {changeAlpha(g2,1f);}
-        if(dyingCounter < i*4) {changeAlpha(g2,0f);}
-        if(dyingCounter > i*5 && dyingCounter <= i*6) {changeAlpha(g2,1f);}
-        if(dyingCounter > i*6 && dyingCounter <= i*7) {changeAlpha(g2,0f);}
-        if(dyingCounter > i*7 && dyingCounter <= i*8) {changeAlpha(g2,1f);}
-        if(dyingCounter > i*8) {
+        if(dyingCounter > 40) {
             alive = false;
         }
-    }
-    public void changeAlpha(Graphics2D g2, float alphaValue) {
-        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alphaValue));
-    }
-    public BufferedImage setUp(String imagePath, int width, int height) {
-        
-        UtilityTool uTool = new UtilityTool();
-        BufferedImage image = null;
-
-        try {
-
-            InputStream imageStream = getClass().getResourceAsStream(imagePath+".png");
-            if (imageStream == null) {
-                System.out.println("Error: Sprite image not found: " + imagePath+".png");
-            }
-            else {
-                image = ImageIO.read(imageStream);
-                image = uTool.scaleImage(image, width, height);
-            }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        }
-        return image;
-    }
-    public BufferedImage setUp(String imagePath, int x1, int y1, int xWidth, int yHeight, int width, int height) {
-        
-        UtilityTool uTool = new UtilityTool();
-        BufferedImage image = null;
-
-        try {
-
-            InputStream imageStream = getClass().getResourceAsStream(imagePath+".png");
-            if (imageStream == null) {
-                System.out.println("Error: Sprite image not found: " + imagePath+".png");
-            }
-            else {
-                image = ImageIO.read(imageStream).getSubimage(x1, y1, xWidth, yHeight);
-                image = uTool.scaleImage(image, width, height);
-            }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        }
-        return image;
+        else if (dyingCounter % 10 <= 5) {
+            setAlphaValue(g2,0f);
+        } else setAlphaValue(g2, 1f);
     }
 
     // ITEM COUNT MODIFICATIONS
@@ -570,19 +519,81 @@ public abstract class Entity {
         p1 = new Particle(gp, generator, color, size, speed, maxLife, -1, 1);
         gp.particleList.add(p1);
     }
-    public Color getParticleColor() {
-        return null;
+
+    protected void knockBack(Entity entity, int knockbackPower, EntityDirection knockbackDirection) {
+        entity.knockbackDirection = knockbackDirection;
+        entity.speed = knockbackPower;
+        entity.knockBack = true;
+        gp.playSE(gp.se.knockback);
+
     }
-    public int getParticleSize() {
-        int size = 0;
-        return size;
+
+    protected EntityDirection getEntityDirection() {
+        Rectangle playerP = gp.player.getAbsoluteSolidPosition();
+        int playerCol = playerP.x + playerP.width/2;
+        int playerRow = playerP.y + playerP.height/2;
+
+        int entityCenterX = (worldX + solidArea.x + solidArea.width/2);
+        int entityCenterY = (worldY + solidArea.y + solidArea.height/2);
+
+        // 2. Calculate the difference
+        int dCol = playerCol - entityCenterX;
+        int dRow = playerRow - entityCenterY;
+
+        // 3. Determine the primary axis of attack (up/down or left/right)
+        EntityDirection projectileDirection;
+        if (Math.abs(dCol) > Math.abs(dRow)) {
+            projectileDirection = (dCol > 0) ? RIGHT : LEFT;
+        } else {
+            projectileDirection = (dRow > 0) ? DOWN : UP;
+        }
+        return projectileDirection;
     }
-    public int getParticleSpeed() {
-        int speed = 0;
-        return speed;
+
+    @Override
+    protected void damageReaction(int damage) {
+        this.life -= damage;
+        this.onPath = true;
+        this.invincible = true;
+        this.hpBarOn = true;
+        actionLockCounter = 0;
     }
-    public int getParticleMaxLife() {
-        int maxLife = 0;
-        return maxLife;
+
+    /**
+     * Assigns a wandering wanderStrategy to this entity.
+     * @param strategy The wandering algorithm to use.
+     */
+    public void setWanderStrategy(WanderStrategy strategy) {
+        this.wanderStrategy = strategy;
+    }
+
+    /**
+     * Assigns a path finding wanderStrategy to this entity.
+     * @param strategy The path finding algorithm to use.
+     */
+    public void setPathFindingStrategy(PathFindingStrategy strategy) {
+        this.pathFinder = strategy;
+    }
+
+    public Image getImage() {
+        return animations.get(DOWN)[0];
+    }
+
+    protected void moveToNextStep() {
+        // --- MOVEMENT LOGIC NOW LIVES HERE ---
+        collisionOn = false;
+        checkCollision();
+
+        if (!collisionOn) {
+            switch (direction) {
+                case UP: worldY -= speed; break;
+                case DOWN: worldY += speed; break;
+                case LEFT: worldX -= speed; break;
+                case RIGHT: worldX += speed; break;
+            }
+        } else {
+            // If we collide, give up on this path so we get a new one.
+            onPath = false;
+        }
     }
 }
