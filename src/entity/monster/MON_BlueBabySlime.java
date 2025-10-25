@@ -1,7 +1,7 @@
 package src.entity.monster;
 
-import src.pathFindingStrategy.AstarPathFindingStrategy;
-import src.wanderStrategy.KnightWanderStrategy;
+import src.strategy.pathFindingStrategy.AstarPathFindingStrategy;
+import src.strategy.wanderStrategy.KnightWanderStrategy;
 import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.utilz.enums.EntityType;
@@ -51,8 +51,6 @@ public class MON_BlueBabySlime extends Entity {
 
         // Initial AI State
         currentState = WANDERING;
-        setWanderStrategy(new KnightWanderStrategy());
-        setPathFindingStrategy(new AstarPathFindingStrategy(gp, this));
 
         entityWidth = gp.tileSize;
         entityHeight = gp.tileSize;
@@ -92,17 +90,9 @@ public class MON_BlueBabySlime extends Entity {
 
         // After 2 seconds, find a new random spot to walk to
         if (actionLockCounter > 120) {
-            if (wanderStrategy != null) {
-                int[] target = wanderStrategy.getNextWanderTarget(gp, getCol(), getRow());
-                goalCol = target[0];
-                goalRow = target[1];
-                pathFinder.searchPath(this, goalCol, goalRow);
-            }
+            setAnyDirection();
             actionLockCounter = 0;
         }
-
-        // This just sets the 'direction' variable.
-        pathFinder.followPath();
     }
 
     @Override

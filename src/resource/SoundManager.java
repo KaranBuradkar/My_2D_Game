@@ -9,20 +9,20 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 
 import src.utilz.CustomLogging;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 
 public class SoundManager {
 
     private final CustomLogging log = CustomLogging.instance(getClass().getName());
 
     // --- Sound Pool ---
-    private Clip[][] clipPool;
-    private FloatControl[][] fcPool;
-    private int poolSize = 5; // How many instances of each sound to load
-    private int[] poolIndex; // Keeps track of which clip to play next (round-robin)
+    private final Clip[][] clipPool;
+    private final FloatControl[][] fcPool;
+    private final int poolSize = 5; // How many instances of each sound to load
+    private final int[] poolIndex; // Keeps track of which clip to play next (round-robin)
     // ------------------
 
-    private String[] soundUrls = new String[30];
+    private final String[] soundUrls = new String[30];
 
     // SOUND INDEX
     public final int Attack = 0;
@@ -39,7 +39,7 @@ public class SoundManager {
 
     // VOLUME ADJUSTMENT
     private int volumeScale = 3;
-    private float volume = 0.1f;
+    private float volume = 3f;
 
     public SoundManager() {
         // Initialize the pools
@@ -48,8 +48,8 @@ public class SoundManager {
         poolIndex = new int[MAX_SOUNDS]; // All default to 0
 
         // Initialize all sound paths
-        soundUrls[Attack] = GameSpritePath.Sound.prePath + "Attack.wav";
-        soundUrls[Fireball] = GameSpritePath.Sound.prePath + "fireball.wav";
+//        soundUrls[Attack] = GameSpritePath.Sound.prePath + "Attack.wav";
+//        soundUrls[Fireball] = GameSpritePath.Sound.prePath + "fireball.wav";
         soundUrls[tikTik] = GameSpritePath.Sound.prePath + "tiktik.wav";
         soundUrls[coin] = GameSpritePath.Sound.prePath + "coinReceived.wav";
         soundUrls[swardAttack] = GameSpritePath.Sound.prePath + "swardSwing.wav";
@@ -162,11 +162,11 @@ public class SoundManager {
         }
 
         // Apply this volume to EVERY clip in EVERY pool
-        for (int i = 0; i < fcPool.length; i++) {
-            for (int j = 0; j < fcPool[i].length; j++) {
-                if (fcPool[i][j] != null) {
+        for (FloatControl[] floatControls : fcPool) {
+            for (FloatControl floatControl : floatControls) {
+                if (floatControl != null) {
                     try {
-                        fcPool[i][j].setValue(volume);
+                        floatControl.setValue(volume);
                     } catch (Exception e) {
                         log.warn(e.getMessage());
                     }

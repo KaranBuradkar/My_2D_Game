@@ -5,6 +5,7 @@ import src.entity.build.BUILD_House;
 import src.entity.Entity;
 import src.entity.monster.MON_BlueBabySlime;
 import src.entity.monster.MON_NewSlime;
+import src.entity.npc.NPC_Guard;
 import src.entity.tiles.interactive.IT_DungeonEntry;
 import src.entity.tiles.interactive.IT_DungeonExit;
 import src.entity.tiles.interactive.IT_HouseGate;
@@ -35,27 +36,31 @@ public class AssetSetter {
     public void setNPC() {
         int mapNum = 0;
         gp.npc.get(GameMap.OPEN_WORLD).add(new NPC_OldMan(gp, gp.tileSize * 30, gp.tileSize * 33));
+
+        gp.npc.get(GameMap.VILLAGE).add(new NPC_OldMan(gp, gp.tileSize * 30, gp.tileSize * 30));
+        gp.npc.get(GameMap.VILLAGE).add(new NPC_Guard(gp, gp.tileSize * 36, gp.tileSize * 39));
     }
 
     public void setMonster() {
-        gp.monster.get(GameMap.OPEN_WORLD).add(setRedSlimeMonster(gp, 35, 20));
+        gp.monster.get(GameMap.OPEN_WORLD).add(setRedSlimeMonster(gp, 35, 20, GameMap.OPEN_WORLD));
         gp.monster.get(GameMap.OPEN_WORLD).add(new MON_BlueBabySlime(gp, 10* gp.tileSize, 20* gp.tileSize));
         gp.monster.get(GameMap.OPEN_WORLD).add(new MON_BlueBabySlime(gp, 14* gp.tileSize, 34* gp.tileSize));
 
-        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 20, 30));
-        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 22, 22));
-        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 10, 35));
-        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 11, 40));
+        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 20, 30, GameMap.DUNGEON));
+        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 22, 22, GameMap.DUNGEON));
+        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 10, 35, GameMap.DUNGEON));
+        gp.monster.get(GameMap.DUNGEON).add(setRedSlimeMonster(gp, 11, 40, GameMap.DUNGEON));
 
         gp.monster.get(GameMap.DUNGEON).add(new MON_NewSlime(gp, 33, 33));
 
+        gp.monster.get(GameMap.VILLAGE).add(setRedSlimeMonster(gp, 11, 40, GameMap.VILLAGE));
     }
 
     public void setAnimal() {
-        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 8 * gp.tileSize, 40 * gp.tileSize));
-        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 30 * gp.tileSize, 35 * gp.tileSize));
-        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 25 * gp.tileSize, 39 * gp.tileSize));
-        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 10 * gp.tileSize, 33 * gp.tileSize));
+        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 8 * gp.tileSize, 40 * gp.tileSize, GameMap.OPEN_WORLD));
+        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 30 * gp.tileSize, 35 * gp.tileSize, GameMap.OPEN_WORLD));
+        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 25 * gp.tileSize, 39 * gp.tileSize, GameMap.OPEN_WORLD));
+        gp.animal.get(GameMap.OPEN_WORLD).add(new Animal_Chicken(gp, 10 * gp.tileSize, 33 * gp.tileSize, GameMap.OPEN_WORLD));
     }
 
     public void setInteractiveTile() {
@@ -65,7 +70,7 @@ public class AssetSetter {
         gp.build.get(GameMap.DUNGEON).add(new IT_DungeonExit(gp, 23, 42));
     }
 
-    private MON_RedSlime setRedSlimeMonster(GamePanel gp, int col, int row) {
-        return new MON_RedSlime(gp, col * gp.tileSize, row * gp.tileSize);
+    private MON_RedSlime setRedSlimeMonster(GamePanel gp, int col, int row, GameMap gameMap) {
+        return new MON_RedSlime(gp, col * gp.tileSize, row * gp.tileSize, gameMap);
     }
 }

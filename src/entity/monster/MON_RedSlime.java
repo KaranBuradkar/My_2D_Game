@@ -4,12 +4,13 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
-import src.pathFindingStrategy.AstarPathFindingStrategy;
+import src.strategy.pathFindingStrategy.AstarPathFindingStrategy;
 import src.storage.SpriteStorage;
-import src.wanderStrategy.KnightWanderStrategy;
+import src.strategy.wanderStrategy.KnightWanderStrategy;
 import src.entity.Entity;
 import src.entity.Projectile;
 import src.utilz.enums.EntityDirection;
+import src.utilz.enums.GameMap;
 import src.utilz.enums.SlimeStates;
 import src.main.GamePanel;
 import src.entity.object.OBJ_Coin;
@@ -17,7 +18,6 @@ import src.entity.object.OBJ_Rock;
 import src.entity.object.OBJ_Shield_Normal;
 import src.entity.object.OBJ_SlimeBall;
 import src.utilz.enums.EntityType;
-import src.utilz.GameSpritePath;
 
 import static src.utilz.enums.EntityDirection.*;
 import static src.utilz.enums.SlimeStates.ATTACKING;
@@ -38,7 +38,7 @@ public class MON_RedSlime extends Entity {
     private static final int AGGRO_RADIUS = 10; // Will notice the player from 7 tiles away
     private static final int ATTACK_RADIUS = 3;  // Will start attacking from 4 tiles away
 
-    public MON_RedSlime(GamePanel gp, int worldX, int worldY) {
+    public MON_RedSlime(GamePanel gp, int worldX, int worldY, GameMap map) {
         super(gp);
 
         // Basic Monster Setup
@@ -67,7 +67,7 @@ public class MON_RedSlime extends Entity {
         // Initial AI State
         currentState = SlimeStates.WANDERING;
         setWanderStrategy(new KnightWanderStrategy());
-        setPathFindingStrategy(new AstarPathFindingStrategy(gp, this));
+        setPathFindingStrategy(new AstarPathFindingStrategy(gp, this, map));
 
         entityWidth = gp.tileSize;
         entityHeight = gp.tileSize;
@@ -81,7 +81,7 @@ public class MON_RedSlime extends Entity {
     protected void spriteSetUp() {
 
         animations = new EnumMap<>(EntityDirection.class);
-        BufferedImage[] sprites = SpriteStorage.RED_SLIME_WALK;
+        BufferedImage[] sprites = SpriteStorage.RED_SLIME;
         EntityDirection[] dir = {UP, LEFT, DOWN, RIGHT};
         loadAnimation(sprites, animations, dir);
 
@@ -214,6 +214,9 @@ public class MON_RedSlime extends Entity {
             super.moveToNextStep();
         }
     }
+
+    @Override
+    protected void drawShadow(Graphics2D g2, int screenX, int screenY, int shadowWidth) {}
 
     private boolean isAligned() {
 

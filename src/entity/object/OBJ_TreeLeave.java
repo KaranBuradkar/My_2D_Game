@@ -6,7 +6,7 @@ import static src.utilz.enums.EntityDirection.DOWN;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;

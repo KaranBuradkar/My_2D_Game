@@ -51,7 +51,7 @@ public class CollisionChecker {
         int mapIndex = gp.currentMap().ordinal();
 
         // 2. Get map layout and tile definitions ONCE
-        this.currentMapLayout = gp.tileM.getAllMaps()[mapIndex];
+        this.currentMapLayout = gp.tileM.getAllMaps().get(gp.currentMap());
         this.currentTileDef = gp.tileM.getTile().get(gp.currentMap());
         this.maxCol = gp.getMaxWorldCol();
         this.maxRow = gp.getMaxWorldRow();

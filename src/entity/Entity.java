@@ -5,9 +5,9 @@ import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.Objects;
 
-import src.pathFindingStrategy.Node;
-import src.pathFindingStrategy.PathFindingStrategy;
-import src.wanderStrategy.WanderStrategy;
+import src.strategy.pathFindingStrategy.Node;
+import src.strategy.pathFindingStrategy.PathFindingStrategy;
+import src.strategy.wanderStrategy.WanderStrategy;
 import src.main.GamePanel;
 import src.resource.UtilityTool;
 import src.utilz.enums.EntityDirection;
@@ -15,7 +15,7 @@ import src.utilz.enums.EntityType;
 
 import static src.utilz.enums.EntityDirection.*;
 
-public abstract class Entity extends AbstractEntity{
+public abstract class Entity extends AbstractEntity {
 
     public boolean collision;
     public int scaledSize = 1;
@@ -484,9 +484,6 @@ public abstract class Entity extends AbstractEntity{
             case LEFT: direction = RIGHT; break;
             case RIGHT: direction = LEFT; break;
         }
-    }
-    public Entity getDrop(){
-        return null;
     }
     public void dyingAlphaChange(Graphics2D g2) {
         dyingCounter++;

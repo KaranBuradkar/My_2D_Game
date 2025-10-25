@@ -23,7 +23,6 @@ public class UI extends AbstractUI {
     protected final UI_CharacterScreen characterScreen;
     protected final UI_OptionScreen optionScreen;
 
-    private final CustomLogging log = CustomLogging.instance(getClass().getName());
     BufferedImage heart_full, heart_half, heart_blank, loading_Bar;
     boolean messageOn = false;
 

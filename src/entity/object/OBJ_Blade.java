@@ -7,7 +7,7 @@ import java.util.EnumMap;
 import src.entity.Projectile;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 
 public class OBJ_Blade extends Projectile {
 

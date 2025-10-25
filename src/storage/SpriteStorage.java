@@ -3,7 +3,7 @@ package src.storage;
 import src.resource.UtilityTool;
 import src.utilz.Constants;
 import src.utilz.GameConstants;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 
 import java.awt.image.BufferedImage;
 

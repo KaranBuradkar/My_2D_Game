@@ -1,12 +1,13 @@
 package src.entity.animals;
 
-import src.pathFindingStrategy.AstarPathFindingStrategy;
+import src.strategy.pathFindingStrategy.AstarPathFindingStrategy;
 import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.settings.GameTime;
 import src.storage.SpriteStorage;
 import src.utilz.enums.EntityType;
+import src.utilz.enums.GameMap;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -37,7 +38,7 @@ public class Animal_Chicken extends Entity {
     private static final float HUNGER_THRESHOLD_TO_EAT = 55.0f;
     private static final float ENERGY_THRESHOLD_TO_IDLE = 30.0f;
 
-    public Animal_Chicken(GamePanel gp, int worldX, int worldY) {
+    public Animal_Chicken(GamePanel gp, int worldX, int worldY, GameMap map) {
         super(gp);
 
         // --- Basic Setup ---
@@ -59,7 +60,7 @@ public class Animal_Chicken extends Entity {
         currentState = ChickenState.WANDERING; // Start by wandering
         stateTimer = getRandomTime(5, 10);
 
-        setPathFindingStrategy(new AstarPathFindingStrategy(gp, this));
+        setPathFindingStrategy(new AstarPathFindingStrategy(gp, this, map));
         setWanderStrategy(null);
 
         // --- Other Setup ---

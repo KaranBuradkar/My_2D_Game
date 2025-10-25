@@ -113,4 +113,8 @@ public abstract class AbstractEntity {
         solidArea.height = this.entityHeight;
         return solidArea;
     }
+
+    public Entity getDrop(){
+        return null;
+    }
 }

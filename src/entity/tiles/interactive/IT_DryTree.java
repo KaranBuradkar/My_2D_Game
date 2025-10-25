@@ -8,7 +8,7 @@ import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 
 public class IT_DryTree extends InteractiveTile{
 

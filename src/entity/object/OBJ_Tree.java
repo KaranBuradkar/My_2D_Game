@@ -9,7 +9,7 @@ import java.util.EnumMap;
 import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 
 public class OBJ_Tree extends Entity {
 

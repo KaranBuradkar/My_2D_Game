@@ -2,9 +2,8 @@ package src.entity.tiles.interactive;
 
 import src.main.Event;
 import src.main.GamePanel;
-import src.utilz.Constants;
 import src.utilz.enums.EntityDirection;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 import src.utilz.enums.GameMap;
 
 import java.awt.image.BufferedImage;

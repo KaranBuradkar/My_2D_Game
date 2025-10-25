@@ -2,12 +2,16 @@ package src.ui;
 
 import src.storage.SpriteStorage;
 import src.main.GamePanel;
+import src.utilz.CustomLogging;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 
 public abstract class AbstractUI {
+
+    // logs
+    protected final CustomLogging log = CustomLogging.instance(getClass().getName());
 
     // game panel
     protected final GamePanel gp;
@@ -185,6 +189,9 @@ public abstract class AbstractUI {
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN,32F));
         x += gp.tileSize;
         y += gp.tileSize;
+        if (currentDialogue == null || currentDialogue.isBlank()) {
+            currentDialogue = "There is no any Dialogue";
+        }
 
         for(String line : currentDialogue.split("\n")) {
             g2.drawString(line, x, y);

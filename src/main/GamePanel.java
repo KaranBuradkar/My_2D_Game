@@ -32,7 +32,7 @@ import javax.swing.*;
 public class GamePanel extends JPanel implements Runnable
 {
     // DEBUG
-    private boolean debug = true;
+    private boolean debug = false;
     private final CustomLogging log = CustomLogging.instance(this.getClass().getName());
 
     // SCREEN SETTINGS
@@ -67,7 +67,7 @@ public class GamePanel extends JPanel implements Runnable
     public final int worldHeight = tileSize * Constants.MAX_WORLD_ROW;
 
     // MAPS
-    private GameMap currentMap = GameMap.OPEN_WORLD;
+    private GameMap currentMap = GameMap.VILLAGE;
 
     // SYSTEM
     public final KeyHandler keyH;
@@ -78,7 +78,7 @@ public class GamePanel extends JPanel implements Runnable
     public UI ui;
     public SoundManager se;
     public SoundManager music;
-    public SecureRandom random = new SecureRandom();
+    public final SecureRandom random = new SecureRandom();
     public Config config;
     public TileManager tileM;
     public AssetSetter aSetter;
@@ -99,7 +99,6 @@ public class GamePanel extends JPanel implements Runnable
     public final Map<GameMap, List<Entity>> drop = new EnumMap<>(GameMap.class);
 
     public ArrayList<Entity> particleList = new ArrayList<>();
-    // public ArrayList<Entity> projectileList = new ArrayList<>();
     public ArrayList<Entity> entityList = new ArrayList<Entity>();
 
     public final int maxWorldRow = Constants.MAX_WORLD_ROW;

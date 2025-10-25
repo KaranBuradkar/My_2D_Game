@@ -9,7 +9,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import src.main.GamePanel;
-import src.utilz.GameFilePath;
+import src.resource.paths.GameFilePath;
 
 public class Config {
 

@@ -8,7 +8,7 @@ import src.entity.object.OBJ_Rock;
 import src.entity.object.OBJ_Shield_Normal;
 import src.entity.object.OBJ_Sward_Normal;
 import src.utilz.enums.EntityType;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;

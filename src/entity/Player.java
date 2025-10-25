@@ -18,7 +18,7 @@ import src.entity.object.OBJ_Shield_Normal;
 import src.entity.object.OBJ_Sward_Normal;
 import src.utilz.Constants;
 import src.utilz.enums.EntityType;
-import src.utilz.GameSpritePath;
+import src.resource.paths.GameSpritePath;
 import src.utilz.enums.GameMap;
 
 import static src.utilz.enums.EntityDirection.*;
