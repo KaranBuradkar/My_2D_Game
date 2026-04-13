@@ -25,15 +25,15 @@ public class SoundManager {
     private final String[] soundUrls = new String[30];
 
     // SOUND INDEX
-    public final int Attack = 0;
-    public final int Fireball = 1;
-    public final int tikTik = 2;
-    public final int coin = 3;
-    public final int swardAttack = 4;
-    public final int slimeDead = 5;
-    public final int melody = 6;
-    public final int blade = 7;
-    public final int knockback = 8;
+    public final static int Attack = 0;
+    public final static int Fireball = 1;
+    public final static int tikTik = 2;
+    public final static int coin = 3;
+    public final static int swardAttack = 4;
+    public final static int slimeDead = 5;
+    public final static int melody = 6;
+    public final static int blade = 7;
+    public final static int knockback = 8;
 
     private final int MAX_SOUNDS = 30;
 

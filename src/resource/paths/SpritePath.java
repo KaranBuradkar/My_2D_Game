@@ -6,6 +6,8 @@ public final class GameSpritePath {
         public static final String chicken_walk_sprite_sheet = "/res/animals/chicken/chicken_walk";
         public static final String chicken_shadow_sprite_sheet = "/res/animals/chicken/chicken_shadow";
         public static final String chicken_eat_sprite_sheet = "/res/animals/chicken/chicken_eat";
+
+        public static final String baby_rabbit_sprite_sheet = "/res/animals/rabbit/baby_rabbit_sprite_sheet";
     }
 
     public static final class iTile {
@@ -28,6 +30,11 @@ public final class GameSpritePath {
         public static final String prePathCoin = "/res/objects/coin/";
         public static final String prePathFireball = "/res/objects/fireBall/";
         public static final String prePathTree = "/res/objects/tree/";
+        public static final String normal_shield = "/res/objects/normalShield";
+        public static final String blade_threw_sheet = "/res/objects/blade/blade_threw_sheet";
+        public static final String coin_sprite = "/res/objects/coin/coin_sprite";
+        public static final String wooden_log = "/res/objects/wooden_log";
+        public static final String tree_sprite = "/res/objects/tree_sprite";
     }
     public static final class Sound {
         public static final String prePath = "res/Music/";
@@ -57,7 +64,7 @@ public final class GameSpritePath {
     }
     public static final class player {
         public static final String prePathIdeal = "/res/player/ideal/";
-        public static final String player_ideal_sprite_sheet = prePathIdeal + "player_ideal_sprite_sheet";
+        public static final String player_walk_sprite_sheet = prePathIdeal + "player_walk_sprite_sheet";
         public static final String old_man_walk_sprite_sheet = "/res/npc/old_man/old_man_walk_sprite_sheet";
         public static String player_heart_sheet = "/res/objects/player_heart_sheet";
 

@@ -1,7 +1,7 @@
 package src.collision;
 
 import src.entity.Entity;
-import src.entity.tiles.interactive.InteractiveTile;
+import src.entity.newSystem.InteractiveTile;
 import src.main.GamePanel;
 import src.tile.Tile;
 import src.utilz.enums.GameMap;
@@ -47,14 +47,10 @@ public class CollisionChecker {
     public void checkTile(Entity entity) {
 
         // --- Setup ---
-        // 1. Fix the enum-to-index bug
-        int mapIndex = gp.currentMap().ordinal();
-
-        // 2. Get map layout and tile definitions ONCE
         this.currentMapLayout = gp.tileM.getAllMaps().get(gp.currentMap());
         this.currentTileDef = gp.tileM.getTile().get(gp.currentMap());
-        this.maxCol = gp.getMaxWorldCol();
-        this.maxRow = gp.getMaxWorldRow();
+        this.maxCol = currentMapLayout.length;
+        this.maxRow = currentMapLayout[0].length;
 
         // --- Entity boundaries ---
         int entityLeftWorldX = entity.getWorldX() + entity.solidArea.x;
@@ -90,44 +86,6 @@ public class CollisionChecker {
             case RIGHT:
                 entityRightCol = (entityRightWorldX + entity.speed) / gp.tileSize;
                 if (isSolid(entityRightCol, entityTopRow) || isSolid(entityRightCol, entityBottomRow)) {
-                    entity.collisionOn = true;
-                }
-                break;
-
-            // --- Diagonals (using your 3-point check logic) ---
-            case UP_LEFT:
-                entityTopRow = (entityTopWorldY - entity.digonalSpeed) / gp.tileSize;
-                entityLeftCol = (entityLeftWorldX - entity.digonalSpeed) / gp.tileSize;
-                if (isSolid(entityLeftCol, entityTopRow)  // Top-left corner
-                        || isSolid(entityRightCol, entityTopRow) // Top edge
-                        || isSolid(entityLeftCol, entityBottomRow)) { // Left edge
-                    entity.collisionOn = true;
-                }
-                break;
-            case UP_RIGHT:
-                entityTopRow = (entityTopWorldY - entity.digonalSpeed) / gp.tileSize;
-                entityRightCol = (entityRightWorldX + entity.digonalSpeed) / gp.tileSize;
-                if (isSolid(entityRightCol, entityTopRow) // Top-right corner
-                        || isSolid(entityLeftCol, entityTopRow)  // Top edge
-                        || isSolid(entityRightCol, entityBottomRow)) { // Right edge
-                    entity.collisionOn = true;
-                }
-                break;
-            case DOWN_LEFT:
-                entityBottomRow = (entityBottomWorldY + entity.digonalSpeed) / gp.tileSize;
-                entityLeftCol = (entityLeftWorldX - entity.digonalSpeed) / gp.tileSize;
-                if (isSolid(entityLeftCol, entityBottomRow) // Bottom-left corner
-                        || isSolid(entityRightCol, entityBottomRow) // Bottom edge
-                        || isSolid(entityLeftCol, entityTopRow)) { // Left edge
-                    entity.collisionOn = true;
-                }
-                break;
-            case DOWN_RIGHT:
-                entityBottomRow = (entityBottomWorldY + entity.digonalSpeed) / gp.tileSize;
-                entityRightCol = (entityRightWorldX + entity.digonalSpeed) / gp.tileSize;
-                if (isSolid(entityRightCol, entityBottomRow) // Bottom-right corner
-                        || isSolid(entityLeftCol, entityBottomRow)  // Bottom edge
-                        || isSolid(entityRightCol, entityTopRow)) { // Right edge
                     entity.collisionOn = true;
                 }
                 break;
@@ -260,24 +218,6 @@ public class CollisionChecker {
             case DOWN: entity.solidArea.y += entity.speed; break;
             case LEFT: entity.solidArea.x -= entity.speed; break;
             case RIGHT: entity.solidArea.x += entity.speed; break;
-
-            // --- ADD THESE ---
-            case UP_LEFT:
-                entity.solidArea.y -= entity.digonalSpeed;
-                entity.solidArea.x -= entity.digonalSpeed;
-                break;
-            case UP_RIGHT:
-                entity.solidArea.y -= entity.digonalSpeed;
-                entity.solidArea.x += entity.digonalSpeed;
-                break;
-            case DOWN_LEFT:
-                entity.solidArea.y += entity.digonalSpeed;
-                entity.solidArea.x -= entity.digonalSpeed;
-                break;
-            case DOWN_RIGHT:
-                entity.solidArea.y += entity.digonalSpeed;
-                entity.solidArea.x += entity.digonalSpeed;
-                break;
         }
     }
 

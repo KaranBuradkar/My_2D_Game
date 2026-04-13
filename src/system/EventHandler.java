@@ -1,6 +1,7 @@
 package src.main;
 
 import src.utilz.enums.GameMap;
+import src.utilz.enums.GameState;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -59,8 +60,8 @@ public class EventHandler {
         this.events.get(map).add(event);
     }
 
-    public void damagePit(int gameState) {
-        gp.setGameState(gameState);
+    public void damagePit(GameState gameState) {
+        gp.setCurrentState(gameState);
         gp.ui.addCurrentDialogue("You fall into a pit");
         gp.player.life -= 1;
 
@@ -70,9 +71,9 @@ public class EventHandler {
         canTouchEvent = false;
     }
 
-    public void healingPool(int gameState) {
+    public void healingPool(GameState gameState) {
         if(gp.keyH.enterPressed) {
-            gp.setGameState(gameState);
+            gp.setCurrentState(gameState);
             gp.ui.addCurrentDialogue("You drink the water.\nYour life has been recovered.");
             gp.player.life = gp.player.maxLife;
         }
