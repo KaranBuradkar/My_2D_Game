@@ -1,25 +1,25 @@
 package src.utilz.enums;
 
-import src.utilz.Constants;
+import src.utilz.GameConstant;
 
 public enum GameTimeSate {
     MORNING, MIDDAY, EVENING, NIGHT;
 
     public int endTime(GameTimeSate gameTime) {
         return switch (gameTime) {
-            case MORNING -> Constants.morning;
-            case MIDDAY -> Constants.midday;
-            case EVENING -> Constants.evening;
-            case NIGHT -> Constants.night;
+            case MORNING -> GameConstant.morning;
+            case MIDDAY -> GameConstant.midday;
+            case EVENING -> GameConstant.evening;
+            case NIGHT -> GameConstant.night;
         };
     }
 
     public int endTime() {
         return switch (this) {
-            case MORNING -> Constants.morning;
-            case MIDDAY -> Constants.midday;
-            case EVENING -> Constants.evening;
-            case NIGHT -> Constants.night;
+            case MORNING -> GameConstant.morning;
+            case MIDDAY -> GameConstant.midday;
+            case EVENING -> GameConstant.evening;
+            case NIGHT -> GameConstant.night;
         };
     }
 

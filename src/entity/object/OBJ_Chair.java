@@ -4,7 +4,7 @@ import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.resource.paths.GameSpritePath;
+import src.resource.paths.SpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
@@ -22,7 +22,7 @@ public class OBJ_Chair extends Entity{
         this.entityHeight = 18* scaledSize;
 
         name = "chair";
-        BufferedImage down1 = uTool.setUp(GameSpritePath.Objects.prePath+"chair0", entityWidth, entityHeight);
+        BufferedImage down1 = uTool.setUp(SpritePath.Objects.prePath+"chair0", entityWidth, entityHeight);
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{down1, down1, down1, down1});
 

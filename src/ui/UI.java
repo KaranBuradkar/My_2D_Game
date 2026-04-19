@@ -7,10 +7,9 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 
 import src.main.GamePanel;
-import src.resource.UtilityTool;
+import src.utilz.UtilityTool;
 import src.storage.SpriteStorage;
-import src.utilz.Constants;
-import src.utilz.CustomLogging;
+import src.utilz.GameConstant;
 
 public class UI extends AbstractUI {
 
@@ -39,10 +38,11 @@ public class UI extends AbstractUI {
         optionScreen = new UI_OptionScreen(gp);
 
         // CREATE HUD OBJECT
+        assert SpriteStorage.HEART_IMAGES != null;
         heart_half = SpriteStorage.HEART_IMAGES[0];
         heart_blank = SpriteStorage.HEART_IMAGES[1];
         heart_full = SpriteStorage.HEART_IMAGES[2];
-        loading_Bar = setUp("/res/ui/loadingScreen/loadBar", 162, gp.tileSize);
+        loading_Bar = setUp("/res/ui/loadingScreen/loadBar", 162, GameConstant.TILE_SIZE);
     }
 
     public void addMessage(String text) {
@@ -56,15 +56,15 @@ public class UI extends AbstractUI {
     public void draw(Graphics2D g2) {
         AbstractUI.g2 = g2;
 
-        switch (gp.getGameState()) {
+        switch (gp.getCurrentState()) {
             // Loading screen
-            case Constants.loadingState -> loadingScreen.draw(g2);
-            case Constants.titleState -> titleScreen.draw(g2);
-            case Constants.playState -> playScreen.draw(g2);
-            case Constants.pauseState -> pauseScreen.draw(g2);
-            case Constants.dialogueState -> dialogueScreen.draw(g2);
-            case Constants.characterState -> characterScreen.draw(g2);
-            case Constants.optionState -> optionScreen.draw(g2);
+            case LOADING -> loadingScreen.draw(g2);
+            case TITLE -> titleScreen.draw(g2);
+            case PLAY -> playScreen.draw(g2);
+            case PAUSE -> pauseScreen.draw(g2);
+            case DIALOGUE -> dialogueScreen.draw(g2);
+            case CHARACTER -> characterScreen.draw(g2);
+            case OPTION -> optionScreen.draw(g2);
         }
     }
 

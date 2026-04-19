@@ -4,19 +4,18 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
+import src.entity.object.*;
 import src.strategy.pathFindingStrategy.AstarPathFindingStrategy;
 import src.storage.SpriteStorage;
+import src.strategy.pathFindingStrategy.Node;
 import src.strategy.wanderStrategy.KnightWanderStrategy;
 import src.entity.Entity;
 import src.entity.Projectile;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.utilz.enums.GameMap;
 import src.utilz.enums.SlimeStates;
 import src.main.GamePanel;
-import src.entity.object.OBJ_Coin;
-import src.entity.object.OBJ_Rock;
-import src.entity.object.OBJ_Shield_Normal;
-import src.entity.object.OBJ_SlimeBall;
 import src.utilz.enums.EntityType;
 
 import static src.utilz.enums.EntityDirection.*;
@@ -31,8 +30,8 @@ public class MON_RedSlime extends Entity {
     private int pathSearchCounter = 0;
     private int attackCounter = 0;
 
-    private int lastTargetCol;
-    private int lastTargetRow;
+//    private int lastTargetCol;
+//    private int lastTargetRow;
 
     // AI Configuration
     private static final int AGGRO_RADIUS = 10; // Will notice the player from 7 tiles away
@@ -44,8 +43,10 @@ public class MON_RedSlime extends Entity {
         // Basic Monster Setup
         type = EntityType.MONSTER;
         name = "Red Slime";
-        defaultSpeed = 2; // Slower speed is better for this type of AI
+
+        defaultSpeed = GameConstant.TILE_SIZE / 24; // Slower speed is better for this type of AI
         speed = defaultSpeed;
+
         maxLife = 10;
         life = maxLife;
         attack = 2;
@@ -56,21 +57,20 @@ public class MON_RedSlime extends Entity {
         projectile = new OBJ_Rock(gp, 0, 0);
 
         // Solid Area Setup
-        scaledSize = 3;
-        solidArea.x = 3 * scaledSize;
-        solidArea.y = 7 * scaledSize;
+        solidArea.x = 3 * GameConstant.SCALE;
+        solidArea.y = 7 * GameConstant.SCALE;
         solidAreaDefaultX = solidArea.x;
         solidAreaDefaultY = solidArea.y;
-        solidArea.width = 10 * scaledSize;
-        solidArea.height = 8 * scaledSize;
+        solidArea.width = 10 * GameConstant.SCALE;
+        solidArea.height = 8 * GameConstant.SCALE;
 
         // Initial AI State
         currentState = SlimeStates.WANDERING;
         setWanderStrategy(new KnightWanderStrategy());
         setPathFindingStrategy(new AstarPathFindingStrategy(gp, this, map));
 
-        entityWidth = gp.tileSize;
-        entityHeight = gp.tileSize;
+        entityWidth = GameConstant.TILE_SIZE;
+        entityHeight = GameConstant.TILE_SIZE;
 
         // Set position and get images
         this.worldX = worldX;
@@ -115,10 +115,10 @@ public class MON_RedSlime extends Entity {
 
         attackCounter++;
         // Attack once every 1.5 seconds (90 frames)
-        if (attackCounter > 90) {
+        if (attackCounter > 45) {
 
             // Create a new projectile for the attack
-            Projectile currentProjectile = new OBJ_Rock(gp);
+            projectile = new OBJ_Rock(gp);
 
             // 1. Get projectile direction (your logic for this is correct)
             EntityDirection projectileDirection = direction;
@@ -131,17 +131,16 @@ public class MON_RedSlime extends Entity {
             int monsterCenterY = worldY + solidArea.y + (solidArea.height / 2);
 
             int projectileStartX, projectileStartY;
-            projectileStartX = monsterCenterX - currentProjectile.getEntityWidth()/2;
-            projectileStartY = monsterCenterY - currentProjectile.getEntityHeight()/2;
+            projectileStartX = monsterCenterX - projectile.getEntityWidth()/2;
+            projectileStartY = monsterCenterY - projectile.getEntityHeight()/2;
 
             // 4. Set the projectile
-            currentProjectile.set(projectileStartX, projectileStartY, projectileDirection,
+            projectile.set(projectileStartX, projectileStartY, projectileDirection,
                     true, this.projectile.maxLife, this, 1, 1);
 
             // 5. Add the projectile to the game world
-            gp.getCurrentMapProjectiles().add(currentProjectile);
-            knockBack(this, currentProjectile.userKnockBackPower, oppositeDirection(currentProjectile.direction));
-            log.debug("Slime attacks!");
+            gp.addEntity(gp.currentMap(), projectile, EntityType.PROJECTILE);
+            knockBack(this, projectile.userKnockBackPower, oppositeDirection(projectile.direction));
 
             attackCounter = 0; // Reset cooldown
         }
@@ -185,11 +184,11 @@ public class MON_RedSlime extends Entity {
     protected void updateAI() {
 
         // === 1. GET DISTANCE TO PLAYER ===
-        int playerCol = (gp.player.getWorldX() + gp.player.solidArea.x + gp.player.solidArea.width/2) / gp.tileSize;
-        int playerRow = (gp.player.getWorldY() + gp.player.solidArea.y + gp.player.solidArea.height/2) / gp.tileSize;
+        int playerCol = (gp.player.getWorldX() + gp.player.solidArea.x + gp.player.solidArea.width/2) / GameConstant.TILE_SIZE;
+        int playerRow = (gp.player.getWorldY() + gp.player.solidArea.y + gp.player.solidArea.height/2) / GameConstant.TILE_SIZE;
 
-        int monsterCol = (worldX + solidArea.x + solidArea.width/2) / gp.tileSize;
-        int monsterRow = (worldY + solidArea.y + solidArea.height/2) / gp.tileSize;
+        int monsterCol = (worldX + solidArea.x + solidArea.width/2) / GameConstant.TILE_SIZE;
+        int monsterRow = (worldY + solidArea.y + solidArea.height/2) / GameConstant.TILE_SIZE;
         int distance = Math.abs(playerCol - monsterCol) + Math.abs(playerRow - monsterRow);
 
         // === 2. STATE TRANSITION LOGIC ===
@@ -247,7 +246,7 @@ public class MON_RedSlime extends Entity {
             entity = new OBJ_Coin(gp);
         }
         else if(probability < 80) {
-            entity = new OBJ_Coin(gp);
+            entity = new OBJ_Rock(gp);
         }
         else if(probability < 100) {
             entity = new OBJ_Shield_Normal(gp);
@@ -268,32 +267,35 @@ public class MON_RedSlime extends Entity {
         // 1. Draw the default debug info from the parent Entity class (e.g., collision box)
         super.drawDebug(g2, screenX, screenY);
 
-        int gx = goalCol * gp.tileSize - gp.player.getWorldX() + gp.player.screenX;
-        int gy = goalRow * gp.tileSize - gp.player.getWorldY() + gp.player.screenY;
+        int gx = goalCol * GameConstant.TILE_SIZE - gp.player.getWorldX() + gp.player.screenX;
+        int gy = goalRow * GameConstant.TILE_SIZE - gp.player.getWorldY() + gp.player.screenY;
 
         g2.setColor(Color.green);
-        g2.fillOval(gx, gy, gp.tileSize, gp.tileSize);
+        g2.fillOval(gx, gy, GameConstant.TILE_SIZE, GameConstant.TILE_SIZE);
 
         g2.setColor(Color.BLACK);
 
-        int playerCol = (gp.player.getWorldX() + gp.player.solidArea.x + gp.player.solidArea.width/2) / gp.tileSize;
-        int playerRow = (gp.player.getWorldY() + gp.player.solidArea.y + gp.player.solidArea.height/2) / gp.tileSize;
-        int monsterCol = (worldX + solidArea.x + solidArea.width/2) / gp.tileSize;
-        int monsterRow = (worldY + solidArea.y + solidArea.height/2) / gp.tileSize;
+        int playerCol = (gp.player.getWorldX() + gp.player.solidArea.x + gp.player.solidArea.width/2) / GameConstant.TILE_SIZE;
+        int playerRow = (gp.player.getWorldY() + gp.player.solidArea.y + gp.player.solidArea.height/2) / GameConstant.TILE_SIZE;
+        int monsterCol = (worldX + solidArea.x + solidArea.width/2) / GameConstant.TILE_SIZE;
+        int monsterRow = (worldY + solidArea.y + solidArea.height/2) / GameConstant.TILE_SIZE;
 
+        pathFinder.drawPath(g2);
+        Node node = pathFinder.getPath().get(0);
         int extraY = 0;
-        g2.drawString(currentState.toString(), screenX+entityWidth, screenY+extraY); extraY += gp.tileSize/2;
-        g2.drawString("col: "+monsterCol+" row: "+monsterRow, screenX+entityWidth, screenY+extraY); extraY += gp.tileSize/2;
-        g2.drawString("pCol: "+playerCol+" pRow: "+playerRow, screenX+entityWidth, screenY+extraY); extraY += gp.tileSize/2;
+        g2.drawString(currentState.toString(), screenX+entityWidth, screenY+extraY); extraY += GameConstant.TILE_SIZE/2;
+        g2.drawString("col: "+monsterCol+" row: "+monsterRow, screenX+entityWidth, screenY+extraY); extraY += GameConstant.TILE_SIZE/2;
+        g2.drawString("pCol: "+playerCol+" pRow: "+playerRow, screenX+entityWidth, screenY+extraY); extraY += GameConstant.TILE_SIZE/2;
+        g2.drawString("tCol: "+node.col+" tRow: "+node.row, screenX+entityWidth, screenY+extraY); extraY += GameConstant.TILE_SIZE/2;
         g2.drawString("onPath: "+onPath, screenX+entityWidth, screenY+extraY);
 
         // 2. Visualize the AI's calculated path
 //        g2.setColor(new Color(255, 0, 255, 70)); // Translucent pink for the path
 //        List<Node> path = pathFinder.getPath();
 //        for (Node n : path) {
-//            int pathScreenX = n.col * gp.tileSize - gp.player.worldX + gp.player.screenX;
-//            int pathScreenY = n.row * gp.tileSize - gp.player.worldY + gp.player.screenY;
-//            g2.fillRect(pathScreenX, pathScreenY, gp.tileSize, gp.tileSize);
+//            int pathScreenX = n.col * GameConstant.TILE_SIZE - gp.player.worldX + gp.player.screenX;
+//            int pathScreenY = n.row * GameConstant.TILE_SIZE - gp.player.worldY + gp.player.screenY;
+//            g2.fillRect(pathScreenX, pathScreenY, GameConstant.TILE_SIZE, GameConstant.TILE_SIZE);
 //        }
 
         // 3. Visualize the AI's detection ranges
@@ -304,7 +306,7 @@ public class MON_RedSlime extends Entity {
 
         // Draw Chasing Range (AGGRO_RADIUS)
         g2.setColor(Color.YELLOW);
-        int aggroSide = AGGRO_RADIUS * 2 * gp.tileSize;
+        int aggroSide = AGGRO_RADIUS * 2 * GameConstant.TILE_SIZE;
         g2.drawRect(centerX - aggroSide / 2, centerY - aggroSide / 2, aggroSide, aggroSide);
 
         int dx = Math.abs(gp.player.getWorldX() - worldX);
@@ -317,7 +319,7 @@ public class MON_RedSlime extends Entity {
 
         // Draw Attack Range (ATTACK_RADIUS)
         g2.setColor(Color.RED);
-        int attackSide = ATTACK_RADIUS * 2 * gp.tileSize;
+        int attackSide = ATTACK_RADIUS * 2 * GameConstant.TILE_SIZE;
         g2.drawRect(centerX - attackSide / 2, centerY - attackSide / 2, attackSide, attackSide);
 
         // Restore the original graphics settings

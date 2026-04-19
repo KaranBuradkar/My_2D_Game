@@ -1,9 +1,10 @@
-package src.tile;
+package src.world;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 import java.util.Map;
 
+import src.storage.TxtStorage;
 import src.utilz.FileLoader;
 import src.resource.paths.MapPath;
 import src.storage.TilesStorage;
@@ -26,31 +27,19 @@ public class TileManager {
         initialiseTiles(
                 GameMap.OPEN_WORLD,
                 TilesStorage.WORLD_SHEET,
-                FileLoader.instance()
-                        .readCollisionFile(
-                                MapPath.open_world_tiles_collision,
-                                70
-                        )
+                TxtStorage.getOpenWorldTilesCollision()
         );
 
         initialiseTiles(
                 GameMap.DUNGEON,
                 TilesStorage.DUNGEON_SHEET,
-                FileLoader.instance()
-                        .readCollisionFile(
-                                MapPath.dungeon_tiles_collision,
-                                70
-                        )
+                TxtStorage.getDungeonTilesCollision()
         );
 
         initialiseTiles(
                 GameMap.VILLAGE,
                 TilesStorage.VILLAGE_SHEET,
-                FileLoader.instance()
-                        .readCollisionFile(
-                                MapPath.village_tiles_collision,
-                                194
-                        )
+                TxtStorage.getVillageTilesCollision()
         );
     }
 

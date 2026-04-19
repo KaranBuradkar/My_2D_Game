@@ -1,21 +1,23 @@
-package src.collision;
+package src.system;
 
 import src.entity.Entity;
 import src.entity.newSystem.InteractiveTile;
 import src.main.GamePanel;
-import src.tile.Tile;
+import src.utilz.GameConstant;
+import src.world.TileManager;
 import src.utilz.enums.GameMap;
 
+import java.awt.*;
 import java.util.List;
 import java.util.Map;
 
-public class CollisionChecker {
+public class CollisionChecker extends GameSystem {
 
     private final GamePanel gp;
 
     // --- Helper variables for checkTile ---
     private int[][] currentMapLayout;
-    private Tile[] currentTileDef;
+    private TileManager.Tile[] currentTileDef;
     private int maxCol;
     private int maxRow;
 
@@ -24,7 +26,7 @@ public class CollisionChecker {
     }
 
     /**
-     * Helper method to check if a specific tile is solid.
+     * Helper method to check if a specific world is solid.
      * Handles all boundary and null checks.
      */
     private boolean isSolid(int col, int row) {
@@ -47,7 +49,7 @@ public class CollisionChecker {
     public void checkTile(Entity entity) {
 
         // --- Setup ---
-        this.currentMapLayout = gp.tileM.getAllMaps().get(gp.currentMap());
+        this.currentMapLayout = gp.worldMap.getAllMaps().get(gp.currentMap());
         this.currentTileDef = gp.tileM.getTile().get(gp.currentMap());
         this.maxCol = currentMapLayout.length;
         this.maxRow = currentMapLayout[0].length;
@@ -58,33 +60,33 @@ public class CollisionChecker {
         int entityTopWorldY = entity.getWorldY() + entity.solidArea.y;
         int entityBottomWorldY = entity.getWorldY() + entity.solidArea.y + entity.solidArea.height;
 
-        int entityLeftCol = entityLeftWorldX / gp.tileSize;
-        int entityRightCol = entityRightWorldX / gp.tileSize;
-        int entityTopRow = entityTopWorldY / gp.tileSize;
-        int entityBottomRow = entityBottomWorldY / gp.tileSize;
+        int entityLeftCol = entityLeftWorldX / GameConstant.TILE_SIZE;
+        int entityRightCol = entityRightWorldX / GameConstant.TILE_SIZE;
+        int entityTopRow = entityTopWorldY / GameConstant.TILE_SIZE;
+        int entityBottomRow = entityBottomWorldY / GameConstant.TILE_SIZE;
 
         // --- Predictive Collision Check ---
         switch (entity.direction) {
             case UP:
-                entityTopRow = (entityTopWorldY - entity.speed) / gp.tileSize;
+                entityTopRow = (entityTopWorldY - entity.speed) / GameConstant.TILE_SIZE;
                 if (isSolid(entityLeftCol, entityTopRow) || isSolid(entityRightCol, entityTopRow)) {
                     entity.collisionOn = true;
                 }
                 break;
             case DOWN:
-                entityBottomRow = (entityBottomWorldY + entity.speed) / gp.tileSize;
+                entityBottomRow = (entityBottomWorldY + entity.speed) / GameConstant.TILE_SIZE;
                 if (isSolid(entityLeftCol, entityBottomRow) || isSolid(entityRightCol, entityBottomRow)) {
                     entity.collisionOn = true;
                 }
                 break;
             case LEFT:
-                entityLeftCol = (entityLeftWorldX - entity.speed) / gp.tileSize;
+                entityLeftCol = (entityLeftWorldX - entity.speed) / GameConstant.TILE_SIZE;
                 if (isSolid(entityLeftCol, entityTopRow) || isSolid(entityLeftCol, entityBottomRow)) {
                     entity.collisionOn = true;
                 }
                 break;
             case RIGHT:
-                entityRightCol = (entityRightWorldX + entity.speed) / gp.tileSize;
+                entityRightCol = (entityRightWorldX + entity.speed) / GameConstant.TILE_SIZE;
                 if (isSolid(entityRightCol, entityTopRow) || isSolid(entityRightCol, entityBottomRow)) {
                     entity.collisionOn = true;
                 }
@@ -247,4 +249,13 @@ public class CollisionChecker {
 
         return contactPlayer;
     }
+
+    @Override
+    protected void initialize(GamePanel gp) {}
+
+    @Override
+    protected void update() {}
+
+    @Override
+    protected void render(Graphics2D g2) {}
 }

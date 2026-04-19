@@ -1,17 +1,17 @@
 package src.entity.object;
 
 import src.entity.Entity;
+import src.resource.paths.SpritePath;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.resource.paths.GameSpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
 import static src.utilz.enums.EntityDirection.DOWN;
 
-public class OBJ_Shield_Normal extends Entity{
+public class OBJ_Shield_Normal extends Entity {
 
     public OBJ_Shield_Normal(GamePanel gp, int worldX, int worldY) {
         super(gp);
@@ -19,7 +19,7 @@ public class OBJ_Shield_Normal extends Entity{
         this.worldY = worldY;
 
         name = "Normal Shield";
-        description = "Normal Shield : use to reduce monster damage.";
+        description = "Normal Shield : use to \nreduce monster damage.";
         this.type = EntityType.OBJECT;
         this.scaledSize = 2;
         this.entityWidth = 16 * scaledSize;
@@ -29,8 +29,7 @@ public class OBJ_Shield_Normal extends Entity{
         animations.put(
                 DOWN,
                 new BufferedImage[]{
-                        uTool.setUp(GameSpritePath.Objects.prePathFireball+"rock", entityWidth, entityHeight),
-                        uTool.setUp(GameSpritePath.Objects.prePathFireball+"rock2",entityWidth, entityHeight)                       ,
+                        uTool.setUp(SpritePath.Objects.normal_shield, entityWidth, entityHeight),
                 });
 
         defenseValue = 1;

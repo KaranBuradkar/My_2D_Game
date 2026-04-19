@@ -3,6 +3,7 @@ package src.ui;
 import src.storage.SpriteStorage;
 import src.main.GamePanel;
 import src.utilz.CustomLogging;
+import src.utilz.GameConstant;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 
 public abstract class AbstractUI {
 
+    protected static final BasicStroke BASIC_STROKE_3 = new BasicStroke(3);
     // logs
     protected final CustomLogging log = CustomLogging.instance(getClass().getName());
 
@@ -23,8 +25,6 @@ public abstract class AbstractUI {
 
     protected static final ArrayList<String> message = new ArrayList<>();
     protected static final ArrayList<Integer> messageCounter = new ArrayList<>();
-
-    protected static final Font arial_30 = new Font("arial",Font.BOLD, 30);
 
     protected static int commandNum = 0;
 
@@ -41,8 +41,12 @@ public abstract class AbstractUI {
     protected abstract void draw(Graphics2D g2);
 
     protected int getXForCenteredText(String text) {
+        return getXForCenteredTextWith(gp.screenWidth, text);
+    }
+
+    protected int getXForCenteredTextWith(int width, String text) {
         int length = (int) g2.getFontMetrics().getStringBounds(text, g2).getWidth();
-        return gp.screenWidth/2 - length/2;
+        return width/2 - length/2;
     }
 
     protected int getXForAlignToRightText(String text, int tailX) {
@@ -50,49 +54,61 @@ public abstract class AbstractUI {
         return tailX - length;
     }
 
+    protected int getYForCenteredTextWith(int height, String text) {
+        double len = g2.getFontMetrics().getStringBounds(text, g2).getHeight();
+        return (int) ((double) height /2 + len/2);
+    }
+
     protected void drawCharacterScreen() {
 
-        final int frameX = gp.tileSize*2;
-        final int frameY = gp.tileSize;
-        final int frameWidth = gp.tileSize * 5;
-        final int frameHeight = gp.tileSize * 10;
+        final int frameX = gp.screenWidth / 20;
+        final int frameY = gp.screenHeight / 10;
+        final int frameWidth = GameConstant.TILE_SIZE * 5;
+        final int frameHeight = GameConstant.TILE_SIZE * 8;
         drawSubWindow(frameX, frameY, frameWidth, frameHeight);
 
         // TEXT
         g2.setColor(Color.WHITE);
         g2.setFont(g2.getFont().deriveFont(25F));
 
-        int textX = frameX + 20;
-        int textY = frameY + gp.tileSize;
+        int textX = frameX + 6 * GameConstant.SCALE;
+        int textY = frameY + GameConstant.TILE_SIZE;
         final int lineHeight = 38;
 
 
         // NAMES
         g2.drawString("Level", textX, textY);
         textY += lineHeight;
+
         g2.drawString("Life", textX, textY);
         textY += lineHeight;
+
         g2.drawString("Strength", textX, textY);
         textY += lineHeight;
+
         g2.drawString("Dexterity", textX, textY);
         textY += lineHeight;
+
         g2.drawString("Attack", textX, textY);
         textY += lineHeight;
+
         g2.drawString("Defense", textX, textY);
         textY += lineHeight;
+
         g2.drawString("Exp", textX, textY);
         textY += lineHeight;
+
         g2.drawString("Next Level", textX, textY);
-        textY += lineHeight;
-        g2.drawString("Coin", textX, textY);
-        textY += gp.tileSize;
+        textY += GameConstant.TILE_SIZE;
+
         g2.drawString("Weapon", textX, textY);
         textY += lineHeight+10;
+
         g2.drawString("Shield", textX, textY);
 
         // VALUES
-        int tailX = (frameX + frameWidth) - 40;
-        textY = frameY + gp.tileSize;
+        int tailX = (frameX + frameWidth) - 13 * GameConstant.SCALE;
+        textY = frameY + GameConstant.TILE_SIZE;
         String value;
 
         value = String.valueOf(gp.player.level);
@@ -101,8 +117,9 @@ public abstract class AbstractUI {
         textY += lineHeight;
 
         value = gp.player.life + "/" + gp.player.maxLife;
+        int width = (int) g2.getFontMetrics().getStringBounds(value, g2).getWidth();
         textX = getXForAlignToRightText(value, tailX);
-        g2.drawString(value, tailX, textY);
+        g2.drawString(value, tailX - width/2, textY);
         textY += lineHeight;
 
         value = String.valueOf(gp.player.strength);
@@ -135,13 +152,8 @@ public abstract class AbstractUI {
         g2.drawString(value, tailX, textY);
         textY += lineHeight;
 
-        value = String.valueOf(gp.player.coin);
-        textX = getXForAlignToRightText(value, tailX);
-        g2.drawString(value, tailX, textY);
-        textY += lineHeight/2;
-
         g2.drawImage(gp.player.currentWeapon.getImage(), tailX-16/2, textY, null);
-        textY += gp.tileSize+5;
+        textY += GameConstant.TILE_SIZE+5;
 
         g2.drawImage(gp.player.currentShield.getImage(), tailX-18, textY, null);
     }
@@ -150,8 +162,8 @@ public abstract class AbstractUI {
 
         BufferedImage[] playerHeart = SpriteStorage.HEART_IMAGES;
 
-        int x = gp.tileSize/2;
-        int y = gp.tileSize/2;
+        int x = GameConstant.TILE_SIZE/2;
+        int y = GameConstant.TILE_SIZE/2;
         int i=0;
 
         // DRAW BLANK HEART
@@ -159,10 +171,10 @@ public abstract class AbstractUI {
             assert playerHeart != null;
             g2.drawImage(playerHeart[0], x, y, null);
             i++;
-            x+= gp.tileSize + 5;
+            x+= GameConstant.TILE_SIZE + 5;
         }
 
-        x = gp.tileSize/2;
+        x = GameConstant.TILE_SIZE/2;
         i = 0;
         // DRAW CURRENT LIFE
         while (i < gp.player.life) {
@@ -173,22 +185,22 @@ public abstract class AbstractUI {
                 g2.drawImage(playerHeart[2], x, y, null);
             }
             i++;
-            x += gp.tileSize + 5;
+            x += GameConstant.TILE_SIZE + 5;
         }
     }
 
     protected void drawDialogueScreen() {
 
         // WINDOW
-        int x = gp.tileSize * 2;
-        int y = gp.tileSize / 2;
+        int x = GameConstant.TILE_SIZE * 2;
+        int y = GameConstant.TILE_SIZE / 2;
         int width = gp.screenWidth - x*2;
-        int height = gp.tileSize * 4;
+        int height = GameConstant.TILE_SIZE * 4;
         drawSubWindow(x, y, width, height, new BasicStroke(0.6f));
 
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN,32F));
-        x += gp.tileSize;
-        y += gp.tileSize;
+        x += GameConstant.TILE_SIZE;
+        y += GameConstant.TILE_SIZE;
         if (currentDialogue == null || currentDialogue.isBlank()) {
             currentDialogue = "There is no any Dialogue";
         }
@@ -211,26 +223,25 @@ public abstract class AbstractUI {
     }
 
     protected void drawSubWindow(int x, int y, int width, int height) {
-        drawSubWindow(x, y, width, height, new BasicStroke(3));
+        drawSubWindow(x, y, width, height, BASIC_STROKE_3);
     }
 
     protected void drawGameTime() {
 
-        int width = gp.tileSize * 6;
-        int height= gp.tileSize * 3/2;
+        int height= GameConstant.TILE_SIZE * 3/2;
 
         int x;
-        int y = gp.tileSize/4;
+        int y = GameConstant.TILE_SIZE/4;
 
         String text = gp.getCurrentTimeSate() + ": "+gp.getRealTime();
         x = getXForCenteredText(text);
 
         int length = (int) g2.getFontMetrics().getStringBounds(text, g2).getWidth();
 
-        drawSubWindow(x, y, gp.tileSize + length, height);
+        drawSubWindow(x, y, GameConstant.TILE_SIZE + length, height);
 
         g2.setColor(Color.WHITE);
-        g2.drawString(text, x + gp.tileSize/2, y + gp.tileSize);
+        g2.drawString(text, x + GameConstant.TILE_SIZE/2, y + GameConstant.TILE_SIZE);
     }
 
     public int getSubState() {

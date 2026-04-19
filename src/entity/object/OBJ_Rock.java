@@ -5,9 +5,9 @@ import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
 import src.entity.Projectile;
+import src.resource.paths.SpritePath;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.resource.paths.GameSpritePath;
 
 import static src.utilz.enums.EntityDirection.DOWN;
 
@@ -28,7 +28,6 @@ public class OBJ_Rock extends Projectile {
         userKnockBackPower = 2;
         useCost = 10;
         alive = false;
-        hasAnimation = true;
 
         entityWidth = (8)*2;
         entityHeight = (8)*2;
@@ -42,23 +41,11 @@ public class OBJ_Rock extends Projectile {
         animations.put(
                 DOWN,
                 new BufferedImage[]{
-                        uTool.setUp(GameSpritePath.Objects.prePathFireball+"rock", entityWidth, entityHeight),
-                        uTool.setUp(GameSpritePath.Objects.prePathFireball+"rock2",entityWidth, entityHeight)                       ,
+                        uTool.setUp(SpritePath.Objects.prePathFireball+"rock", entityWidth, entityHeight),
+                        uTool.setUp(SpritePath.Objects.prePathFireball+"rock2",entityWidth, entityHeight)                       ,
                 });
     }
 
-    public void showAnimation() {
-        // sprite change on each 12 frame
-        spriteCounter++;
-        if(spriteCounter > 6) {
-            if(spriteNum == 1){
-                spriteNum = 2;
-            } else if(spriteNum == 2) {
-                spriteNum = 1;
-            }
-            spriteCounter = 0;
-        }
-    } 
     // PARTICLE ATTRIBUTES
     public Color getParticleColor() {
         return Color.GRAY;

@@ -6,6 +6,7 @@ import java.awt.RadialGradientPaint;
 import java.awt.image.BufferedImage;
 
 import src.main.GamePanel;
+import src.utilz.GameConstant;
 
 public class Lighting {
 
@@ -27,8 +28,8 @@ public class Lighting {
         Graphics2D g2 = (Graphics2D) darknessFilter[i].getGraphics();
 
         // GET THE CENTER X AND Y OF THE LIGHT CIRCLE
-        int centerX = gp.player.screenX + (gp.tileSize)/2;
-        int centerY = gp.player.screenY + (gp.tileSize)/2;
+        int centerX = gp.player.screenX + (GameConstant.TILE_SIZE)/2;
+        int centerY = gp.player.screenY + (GameConstant.TILE_SIZE)/2;
 
         // CREATE A GRADATION EFFECT WITHIN THE LIGHT CIRCLE
         Color[] color = new Color[4];

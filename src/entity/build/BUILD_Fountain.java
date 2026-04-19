@@ -3,7 +3,7 @@ package src.entity.build;
 import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.resource.paths.GameSpritePath;
+import src.resource.paths.SpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
@@ -15,12 +15,11 @@ public class BUILD_Fountain extends Entity {
 
         collision = true;
         name = "fountain";
-        hasAnimation = true;
         scaledSize = 8;
         entityWidth = 64 * 6;
         entityHeight = 64 * 6;
 
-        String prePath = GameSpritePath.Build.prePath + "Fountain/";
+        String prePath = SpritePath.Build.prePath + "Fountain/";
         BufferedImage down1 = uTool.setUp(prePath+"f1", entityWidth, entityHeight);
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{down1});

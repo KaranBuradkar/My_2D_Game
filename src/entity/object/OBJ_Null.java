@@ -1,9 +1,10 @@
 package src.entity.object;
 
 import src.entity.Entity;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.resource.paths.GameSpritePath;
+import src.resource.paths.SpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
@@ -18,7 +19,7 @@ public class OBJ_Null extends Entity{
 
         name = "null";
         description = "Null : represent nothing.";
-        BufferedImage down1 = uTool.setUp(GameSpritePath.Objects.prePath+"null", gp.tileSize, gp.tileSize);
+        BufferedImage down1 = uTool.setUp(SpritePath.Objects.prePath+"null", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE);
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{down1, down1, down1, down1});
         defenseValue = 0;

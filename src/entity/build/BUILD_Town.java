@@ -3,7 +3,7 @@ package src.entity.build;
 import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.resource.paths.GameSpritePath;
+import src.resource.paths.SpritePath;
 
 import java.awt.image.BufferedImage;
 
@@ -18,7 +18,7 @@ public class BUILD_Town extends Entity{
         entityHeight = 70*3;
 
         name = "Town";
-        animations.put(EntityDirection.DOWN, new BufferedImage[]{uTool.setUp(GameSpritePath.Build.prePath + "town/1stTown", entityWidth, entityHeight)});
+        animations.put(EntityDirection.DOWN, new BufferedImage[]{uTool.setUp(SpritePath.Build.prePath + "town/1stTown", entityWidth, entityHeight)});
 
         solidArea.x = (5)*3;
         solidArea.y = (16)*3;

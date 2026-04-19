@@ -9,14 +9,14 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import src.main.GamePanel;
-import src.resource.paths.GameFilePath;
+import src.resource.paths.FilePath;
 
 public class Config {
 
     private final Logger log = Logger.getLogger(this.getClass().getName());
     
     private final GamePanel gp;
-    private final String filePath = GameFilePath.configFile;
+    private final String filePath = FilePath.configFile;
 
     public Config(GamePanel gp) {
         this.gp = gp;

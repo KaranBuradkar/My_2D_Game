@@ -21,9 +21,9 @@ public class KnightWanderStrategy implements WanderStrategy {
             int checkCol = startCol + move[0];
             int checkRow = startRow + move[1];
 
-            // Check if the move is within map boundaries and not a solid tile
-            if (checkCol >= 0 && checkCol < gp.maxWorldCol && checkRow >= 0 && checkRow < gp.maxWorldRow) {
-                int tileNum = gp.tileM.getAllMaps().get(gp.currentMap())[checkCol][checkRow];
+            // Check if the move is within map boundaries and not a solid world
+            if (checkCol >= 0 && checkCol < gp.worldMap.getMaxCol(gp.currentMap()) && checkRow >= 0 && checkRow < gp.worldMap.getMaxRow(gp.currentMap())) {
+                int tileNum = gp.worldMap.getAllMaps().get(gp.currentMap())[checkCol][checkRow];
                 if (!gp.tileM.getTile().get(gp.currentMap())[tileNum].collision()) {
                     validMoves.add(new int[]{checkCol, checkRow});
                 }

@@ -1,5 +1,6 @@
-package src.resource;
+package src.system;
 
+import java.awt.*;
 import java.io.File;
 import java.util.logging.Level;
 
@@ -8,10 +9,11 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 
+import src.main.GamePanel;
+import src.resource.paths.SpritePath;
 import src.utilz.CustomLogging;
-import src.resource.paths.GameSpritePath;
 
-public class SoundManager {
+public class SoundManager extends GameSystem {
 
     private final CustomLogging log = CustomLogging.instance(getClass().getName());
 
@@ -48,15 +50,15 @@ public class SoundManager {
         poolIndex = new int[MAX_SOUNDS]; // All default to 0
 
         // Initialize all sound paths
-//        soundUrls[Attack] = GameSpritePath.Sound.prePath + "Attack.wav";
-//        soundUrls[Fireball] = GameSpritePath.Sound.prePath + "fireball.wav";
-        soundUrls[tikTik] = GameSpritePath.Sound.prePath + "tiktik.wav";
-        soundUrls[coin] = GameSpritePath.Sound.prePath + "coinReceived.wav";
-        soundUrls[swardAttack] = GameSpritePath.Sound.prePath + "swardSwing.wav";
-        soundUrls[slimeDead] = GameSpritePath.Sound.prePath + "slimeDead.wav";
-        soundUrls[melody] = GameSpritePath.Sound.prePath + "melody.wav";
-        soundUrls[blade] = GameSpritePath.Sound.prePath + "ninjaBlade.wav";
-        soundUrls[knockback] = GameSpritePath.Sound.prePath + "knockback.wav";
+//        soundUrls[Attack] = SpritePath.Sound.prePath + "Attack.wav";
+//        soundUrls[Fireball] = SpritePath.Sound.prePath + "fireball.wav";
+        soundUrls[tikTik] = SpritePath.Sound.prePath + "tiktik.wav";
+        soundUrls[coin] = SpritePath.Sound.prePath + "coinReceived.wav";
+        soundUrls[swardAttack] = SpritePath.Sound.prePath + "swardSwing.wav";
+        soundUrls[slimeDead] = SpritePath.Sound.prePath + "slimeDead.wav";
+        soundUrls[melody] = SpritePath.Sound.prePath + "melody.wav";
+        soundUrls[blade] = SpritePath.Sound.prePath + "ninjaBlade.wav";
+        soundUrls[knockback] = SpritePath.Sound.prePath + "knockback.wav";
 
         loadAllSounds();
     }
@@ -96,6 +98,7 @@ public class SoundManager {
     /**
      * Plays a sound effect from the beginning.
      * Will automatically find an available Clip from the pool.
+     *
      * @param i The index of the sound to play (e.g., Attack, coin).
      */
     public void play(int i) {
@@ -116,6 +119,7 @@ public class SoundManager {
 
     /**
      * Loops a sound. Note: This will only loop ONE instance of the sound.
+     *
      * @param i The index of the sound to loop (e.g., melody).
      */
     public void loop(int i) {
@@ -129,6 +133,7 @@ public class SoundManager {
     /**
      * Stops a sound. Note: This will stop ALL instances of the sound.
      * (Or just the looping one, depending on your needs).
+     *
      * @param i The index of the sound to stop.
      */
     public void stop(int i) {
@@ -153,12 +158,24 @@ public class SoundManager {
 
     public void checkVolume() {
         switch (volumeScale) {
-            case 0: volume = -80f; break;
-            case 1: volume = -20f; break;
-            case 2: volume = -12f; break;
-            case 3: volume = -5f; break;
-            case 4: volume = 1f; break;
-            default: volume = 6f; break;
+            case 0:
+                volume = -80f;
+                break;
+            case 1:
+                volume = -20f;
+                break;
+            case 2:
+                volume = -12f;
+                break;
+            case 3:
+                volume = -5f;
+                break;
+            case 4:
+                volume = 1f;
+                break;
+            default:
+                volume = 6f;
+                break;
         }
 
         // Apply this volume to EVERY clip in EVERY pool
@@ -174,4 +191,13 @@ public class SoundManager {
             }
         }
     }
+
+    @Override
+    protected void initialize(GamePanel gp) {}
+
+    @Override
+    protected void update() {}
+
+    @Override
+    protected void render(Graphics2D g2) {}
 }

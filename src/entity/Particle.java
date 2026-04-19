@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 
 import src.main.GamePanel;
+import src.utilz.GameConstant;
 
 public class Particle extends Entity {
 
@@ -22,7 +23,7 @@ public class Particle extends Entity {
         this.yd = yd;
         this.life = maxLife;
 
-        int offset =(gp.tileSize/2) - size/2;
+        int offset =(GameConstant.TILE_SIZE/2) - size/2;
 
         worldX = generator.worldX + offset;
         worldY = generator.worldY + offset;

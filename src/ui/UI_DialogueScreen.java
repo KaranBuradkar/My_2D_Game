@@ -4,7 +4,8 @@ import src.main.GamePanel;
 
 import java.awt.*;
 
-public class UI_DialogueScreen extends AbstractUI{
+public class UI_DialogueScreen extends AbstractUI {
+
     public UI_DialogueScreen(GamePanel gp) {
         super(gp);
     }

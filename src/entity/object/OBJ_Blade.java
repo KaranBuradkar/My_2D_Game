@@ -5,9 +5,10 @@ import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
 import src.entity.Projectile;
+import src.storage.SpriteStorage;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.resource.paths.GameSpritePath;
 
 public class OBJ_Blade extends Projectile {
 
@@ -26,12 +27,10 @@ public class OBJ_Blade extends Projectile {
         this.knockBackPower = 4;
         userKnockBackPower = 1;
         alive = false;
-        hasAnimation = true;
+        animationSpeed = 2;
 
-        scaledSize = 3;
-        this.entityWidth = 8 * scaledSize;
-        this.entityHeight = 8 * scaledSize;
-        
+        this.entityWidth = 9 * GameConstant.SCALE;
+        this.entityHeight = 9 * GameConstant.SCALE;
 
         // SOLID AREA
         this.solidArea.x = 1;
@@ -43,48 +42,41 @@ public class OBJ_Blade extends Projectile {
 
         imageSetUp();
     }
+
     private void imageSetUp() {
         animations = new EnumMap<>(EntityDirection.class);
+        BufferedImage[] sprites = SpriteStorage.BLADE_THREW;
+
+        assert sprites != null;
         animations.put(EntityDirection.DOWN, new BufferedImage[] {
-                uTool.setUp(GameSpritePath.Objects.prePathBlade+"down1", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Objects.prePathBlade+"down2", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Objects.prePathBlade+"down3", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Objects.prePathBlade+"down4", entityWidth, entityHeight)
+                sprites[0],
+                sprites[1],
+                sprites[2],
+                sprites[3]
         });
     }
-    public void showAnimation() {
-        // sprite change on each 12 frame
-        spriteCounter++;
-        if(spriteCounter > 6) {
-            if(spriteNum == 1) {
-                spriteNum = 2;
-            } else if(spriteNum == 2) {
-                spriteNum = 3;
-            } else if(spriteNum == 3) {
-                spriteNum = 4;
-            } else if(spriteNum == 4) {
-                spriteNum = 1;
-            }
-            spriteCounter = 0;
+
+    @Override
+    protected BufferedImage spriteSelection() {
+        BufferedImage image = animations.get(EntityDirection.DOWN)[spriteNum - 1];
+        if (image != null) {
+            return image;
         }
+        return super.spriteSelection();
     }
 
     // PARTICLE ATTRIBUTES
     public Color getParticleColor() {
-        Color color = Color.WHITE;
-        return color;
+        return Color.WHITE;
     }
     public int getParticleSize() {
-        int size = 3;
-        return size;
+        return 3;
     }
     public int getParticleSpeed() {
-        int speed = 2;
-        return speed;
+        return 2;
     }
     public int getParticleMaxLife() {
-        int maxLife = 20;
-        return maxLife;
+        return 20;
     }
 
 }

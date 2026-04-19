@@ -5,21 +5,23 @@ import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.Objects;
 
+import src.system.SoundManager;
 import src.strategy.pathFindingStrategy.Node;
 import src.strategy.pathFindingStrategy.PathFindingStrategy;
 import src.strategy.wanderStrategy.WanderStrategy;
 import src.main.GamePanel;
-import src.resource.UtilityTool;
+import src.utilz.UtilityTool;
 import src.utilz.enums.EntityDirection;
 import src.utilz.enums.EntityType;
 
+import static src.utilz.GameConstant.TILE_SIZE;
 import static src.utilz.enums.EntityDirection.*;
 
 public abstract class Entity extends AbstractEntity {
 
     public boolean collision;
     public int scaledSize = 1;
-    public int animationSpeed = 10;
+    protected int animationSpeed = 10;
 
     // BEHAVIOUR
     protected PathFindingStrategy pathFinder;
@@ -32,7 +34,8 @@ public abstract class Entity extends AbstractEntity {
     public BufferedImage[] dyingSprite;
     protected final BufferedImage[] shadowSprite = new BufferedImage[4];
     protected final BufferedImage[][] eatingSprite = new BufferedImage[4][4];
-    public BufferedImage attackUp1, attackUp2, attackDown1, attackDown2, attackLeft1, attackLeft2, attackRight1, attackRight2;
+    public BufferedImage attackUp1, attackUp2, attackDown1, attackDown2,
+            attackLeft1, attackLeft2, attackRight1, attackRight2;
 
     // DIALOGUES
     int dialogueIndex = 0;
@@ -49,12 +52,11 @@ public abstract class Entity extends AbstractEntity {
     public boolean invincible = false;
     public boolean attacking = false;
     public boolean damaging = false;
-    public boolean alive = false;
+    public boolean alive = true;
     public boolean dying = false;
     public boolean hpBarOn = false;
     public boolean onPath = false;
     public boolean hasShadow = false;
-    public boolean hasAnimation = false;
     public boolean hasBoost = false;
     public boolean canJump = false;
     public boolean knockBack = false;
@@ -94,7 +96,7 @@ public abstract class Entity extends AbstractEntity {
 
     // ITEM ATTRIBUTES
     public int attackValue;
-    public int knockBackPower = 0;
+    public int knockBackPower = 1;
     public int userKnockBackPower = 0;
     public int defenseValue;
     public String description = "item";
@@ -104,6 +106,12 @@ public abstract class Entity extends AbstractEntity {
     public Entity(GamePanel gp) {
         super(gp);
         setAnyDirection();
+    }
+
+    public Entity(GamePanel gp, int worldCol, int worldRow) {
+        this(gp);
+        this.worldX = worldCol * TILE_SIZE;
+        this.worldY = worldRow * TILE_SIZE;
     }
 
     public void checkCollision() {
@@ -210,7 +218,7 @@ public abstract class Entity extends AbstractEntity {
         checkCollision();
 
         knockBackCounter++;
-        if(knockBackCounter >= 10 || collisionOn) {
+        if(knockBackCounter >= 2 || collisionOn) {
             knockBackCounter = 0;
             knockBack = false;
             speed = defaultSpeed;
@@ -263,9 +271,6 @@ public abstract class Entity extends AbstractEntity {
         final int screenX = worldX - gp.player.worldX + gp.player.screenX;
         final int screenY = worldY - gp.player.worldY + gp.player.screenY;
 
-        // Has Animation
-        if(this.hasAnimation) showAnimation();
-
         // Sprite Selection
         BufferedImage image = spriteSelection();
 
@@ -286,8 +291,9 @@ public abstract class Entity extends AbstractEntity {
         }
 
         // Draw jump sprite
+        assert image != null;
         if (canJump) this.drawJumpSprite(g2, image, screenX, screenY);
-            // Draw Normal Sprite
+        // Draw Normal Sprite
         else g2.drawImage(image, screenX, screenY, null);
 
         // RESET ALPHA
@@ -304,9 +310,9 @@ public abstract class Entity extends AbstractEntity {
 
     private boolean presentInScreen() {
         return worldX + entityWidth > gp.player.worldX - gp.player.screenX
-                && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX
+                && worldX - TILE_SIZE < gp.player.worldX + gp.player.screenX
                 && worldY + entityHeight > gp.player.worldY - gp.player.screenY
-                && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY;
+                && worldY - TILE_SIZE < gp.player.worldY + gp.player.screenY;
     }
 
     private BufferedImage handleDyingAnimation(Graphics2D g2) {
@@ -321,7 +327,7 @@ public abstract class Entity extends AbstractEntity {
                 }
             }
             return dyingSprite[spriteNum];
-        } else dyingAlphaChange(g2);
+        } else alive = false;
         return animations.get(DOWN)[0];
     }
 
@@ -332,6 +338,7 @@ public abstract class Entity extends AbstractEntity {
     }
 
     protected BufferedImage spriteSelection() {
+        if (animations == null) return new BufferedImage(TILE_SIZE, TILE_SIZE, Image.SCALE_REPLICATE);
         BufferedImage[] frames = animations.get(direction);
 
         // Default to 'DOWN' or 'IDEAL' if the current direction has no animation
@@ -365,7 +372,7 @@ public abstract class Entity extends AbstractEntity {
     }
     protected void damagePlayer(int attack, int knockBackPower) {
         if (direction.equals(IDEAL)) direction = getEntityDirection();
-        gp.player.direction = oppositeDirection(direction);
+        if (type != EntityType.PLAYER) gp.player.direction = oppositeDirection(direction);
 
         knockBack(gp.player, knockBackPower, direction);
         knockBack(this, gp.player.knockBackPower, oppositeDirection(direction));
@@ -380,11 +387,11 @@ public abstract class Entity extends AbstractEntity {
     protected void showHealthBar(Graphics2D g2, int screenX, int screenY) {
 
         if(this.type == EntityType.ANIMAL || this.type == EntityType.MONSTER) {
-            double oneScale = (double)gp.tileSize/maxLife;
+            double oneScale = (double)TILE_SIZE/maxLife;
             double hpBarValue = oneScale*life;
 
             g2.setColor(new Color(35, 35, 35));
-            g2.fillRect(screenX-1, screenY-16, gp.tileSize+2, 12);
+            g2.fillRect(screenX-1, screenY-16, TILE_SIZE+2, 12);
             g2.setColor(new Color(225, 0, 30));
             g2.fillRect(screenX, screenY-15, (int)hpBarValue, 10);
 
@@ -414,8 +421,8 @@ public abstract class Entity extends AbstractEntity {
         int targetRow = nextNode.row;
 
         // 2. CHECK IF WE HAVE REACHED THE NODE
-        int currentCol = (worldX + solidArea.x + solidArea.width / 2) / gp.tileSize;
-        int currentRow = (worldY + solidArea.y + solidArea.height / 2) / gp.tileSize;
+        int currentCol = (worldX + solidArea.x + solidArea.width / 2) / TILE_SIZE;
+        int currentRow = (worldY + solidArea.y + solidArea.height / 2) / TILE_SIZE;
 
         if (currentCol == targetCol && currentRow == targetRow) {
             // We reached the node, so remove it from the path.
@@ -428,7 +435,7 @@ public abstract class Entity extends AbstractEntity {
                 int newTargetRow = newNextNode.row;
 
                 // Determine direction to the NEW target and store it.
-                // This now only happens ONCE per tile.
+                // This now only happens ONCE per world.
                 if (currentCol < newTargetCol) direction = RIGHT;
                 else if (currentCol > newTargetCol) direction = LEFT;
                 else if (currentRow < newTargetRow) direction = DOWN;
@@ -455,22 +462,7 @@ public abstract class Entity extends AbstractEntity {
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
 
     }
-    protected void showAnimation() {
-        // sprite change on each 12 frame
-        spriteCounter++;
-        if(spriteCounter > 12) {
-            if(spriteNum == 1) {
-                spriteNum = 2;
-            } else if(spriteNum == 2) {
-                spriteNum = 3;
-            } else if(spriteNum == 3) {
-                spriteNum = 4;
-            } else if(spriteNum == 4) {
-                spriteNum = 1;
-            }
-            spriteCounter = 0;
-        }
-    }
+
     public void speak() {
         if(dialogues[dialogueIndex] == null) {
             dialogueIndex = 0;
@@ -485,15 +477,6 @@ public abstract class Entity extends AbstractEntity {
             case RIGHT: direction = LEFT; break;
         }
     }
-    public void dyingAlphaChange(Graphics2D g2) {
-        dyingCounter++;
-        if(dyingCounter > 40) {
-            alive = false;
-        }
-        else if (dyingCounter % 10 <= 5) {
-            setAlphaValue(g2,0f);
-        } else setAlphaValue(g2, 1f);
-    }
 
     // ITEM COUNT MODIFICATIONS
     public void increment() {itemCount++;}
@@ -507,21 +490,21 @@ public abstract class Entity extends AbstractEntity {
         int speed = generator.getParticleSpeed();
         int maxLife = generator.getParticleMaxLife();
 
-        Particle p1 = new Particle(gp, generator, color, size, speed, maxLife, 1, -1);
-        gp.particleList.add(p1);
-        p1 = new Particle(gp, generator, color, size, speed, maxLife, 1, 1);
-        gp.particleList.add(p1);
-        p1 = new Particle(gp, generator, color, size, speed, maxLife, -1, -1);
-        gp.particleList.add(p1);
-        p1 = new Particle(gp, generator, color, size, speed, maxLife, -1, 1);
-        gp.particleList.add(p1);
+        Particle p1 = new Particle(gp, target, color, size, speed, maxLife, 1, -1);
+        gp.addEntity(gp.currentMap(), p1, EntityType.PARTICLE);
+        p1 = new Particle(gp, target, color, size, speed, maxLife, 1, 1);
+        gp.addEntity(gp.currentMap(), p1, EntityType.PARTICLE);
+        p1 = new Particle(gp, target, color, size, speed, maxLife, -1, -1);
+        gp.addEntity(gp.currentMap(), p1, EntityType.PARTICLE);
+        p1 = new Particle(gp, target, color, size, speed, maxLife, -1, 1);
+        gp.addEntity(gp.currentMap(), p1, EntityType.PARTICLE);
     }
 
     protected void knockBack(Entity entity, int knockbackPower, EntityDirection knockbackDirection) {
         entity.knockbackDirection = knockbackDirection;
         entity.speed = knockbackPower;
         entity.knockBack = true;
-        gp.playSE(gp.se.knockback);
+        gp.playSE(SoundManager.knockback);
 
     }
 
@@ -588,9 +571,6 @@ public abstract class Entity extends AbstractEntity {
                 case LEFT: worldX -= speed; break;
                 case RIGHT: worldX += speed; break;
             }
-        } else {
-            // If we collide, give up on this path so we get a new one.
-            onPath = false;
         }
     }
 }

@@ -1,6 +1,7 @@
 package src.entity.animals;
 
 import src.entity.Entity;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
@@ -33,8 +34,8 @@ public class Animal_Mouse extends Entity{
         solidArea.height = 13;
         actionLockCounter = 120;
 
-        entityWidth = gp.tileSize/2;
-        entityHeight = gp.tileSize/2;
+        entityWidth = GameConstant.TILE_SIZE/2;
+        entityHeight = GameConstant.TILE_SIZE/2;
 
         getImages();
         setAction();

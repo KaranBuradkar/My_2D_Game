@@ -1,15 +1,16 @@
 package src.entity.object;
 
 import src.entity.Entity;
+import src.resource.paths.SpritePath;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.resource.paths.GameSpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
-public class OBJ_Lantern extends Entity { 
+public class OBJ_Lantern extends Entity {
 
     public OBJ_Lantern(GamePanel gp, int worldX, int worldY) {
         super(gp);
@@ -19,15 +20,14 @@ public class OBJ_Lantern extends Entity {
         this.type = EntityType.OBJECT;
         collision = true;
         name = "lantern";
-        entityWidth = gp.tileSize;
-        entityHeight = gp.tileSize;
+        entityWidth = GameConstant.TILE_SIZE;
+        entityHeight = GameConstant.TILE_SIZE;
 
-        BufferedImage down1 = uTool.setUp(GameSpritePath.Objects.prePath+"Lanturn", entityWidth, entityHeight);
+        BufferedImage down1 = uTool.setUp(SpritePath.Objects.prePath + "Lanturn", entityWidth, entityHeight);
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{down1, down1, down1, down1});
         description = "[Lantern]\nIlluminates your \nsurroundings.";
         lightRadius = 400;
     }
-    GamePanel gp;
 
 }

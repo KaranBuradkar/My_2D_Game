@@ -1,8 +1,8 @@
 package src.settings;
 
+import src.utilz.GameConstant;
 import src.utilz.enums.GameTimeSate;
 import src.main.GamePanel;
-import src.utilz.Constants;
 
 public class GameTime {
 
@@ -11,14 +11,12 @@ public class GameTime {
     private int gameTime = 0;
     private GameTimeSate sate = GameTimeSate.MORNING;
 
-    public GameTime(GamePanel gp) {
-
-    }
+    public GameTime(GamePanel gp) {}
 
     public void update() {
 
         loopFrameCounter++;
-        if (loopFrameCounter >= Constants.FPS){
+        if (loopFrameCounter >= GameConstant.FPS){
             loopFrameCounter = 0;
 
             gameTime++;
@@ -27,7 +25,7 @@ public class GameTime {
             }
 
             this.sate = sate.nextState();
-            if (gameTime >= Constants.DAY_SEC) {
+            if (gameTime >= GameConstant.DAY_SEC) {
                 gameTime = 0;
             }
         }

@@ -4,7 +4,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
 import src.main.GamePanel;
-import src.utilz.Constants;
+import src.system.SoundManager;
 
 public class KeyHandler implements KeyListener
 {
@@ -16,9 +16,12 @@ public class KeyHandler implements KeyListener
     }
 
     @Override
-    public void keyPressed(KeyEvent e) 
-    {
+    public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
+
+        if (e.isControlDown() && KeyEvent.VK_E == code) {
+            System.exit(0);
+        }
 
         // TITLE STATE
         if(gp.isTitleState()) {
@@ -91,7 +94,7 @@ public class KeyHandler implements KeyListener
                 if(gp.ui.getCommandNum() == 0 && gp.music.getVolumeScale() < 5) {
                     gp.music.setVolumeScale(gp.music.getVolumeScale()+1);
                     gp.music.checkVolume();
-                    gp.playSE(gp.music.tikTik); // TIK TIK SOUNDS
+                    gp.playSE(SoundManager.tikTik); // TIK TIK SOUNDS
                 }
 
                 // SE
@@ -156,9 +159,6 @@ public class KeyHandler implements KeyListener
         }
         if(code == KeyEvent.VK_G) {
             gp.toggleDebug();
-        }
-        if(code == KeyEvent.VK_E) {
-            System.exit(0);
         }
         if(code == KeyEvent.VK_H) {
             gp.player.life = gp.player.maxLife;

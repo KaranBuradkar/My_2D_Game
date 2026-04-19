@@ -3,6 +3,7 @@ package src.entity.monster;
 import src.strategy.pathFindingStrategy.AstarPathFindingStrategy;
 import src.strategy.wanderStrategy.KnightWanderStrategy;
 import src.entity.Entity;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.utilz.enums.EntityType;
 import src.utilz.enums.SlimeStates;
@@ -41,19 +42,18 @@ public class MON_BlueBabySlime extends Entity {
         knockBackPower = 4;
 
         // Solid Area Setup
-        scaledSize = 3;
-        solidArea.x = 3 * scaledSize;
-        solidArea.y = 7 * scaledSize;
+        solidArea.x = 3 * GameConstant.SCALE;
+        solidArea.y = 7 * GameConstant.SCALE;
         solidAreaDefaultX = solidArea.x;
         solidAreaDefaultY = solidArea.y;
-        solidArea.width = 10 * scaledSize;
-        solidArea.height = 8 * scaledSize;
+        solidArea.width = 10 * GameConstant.SCALE;
+        solidArea.height = 8 * GameConstant.SCALE;
 
         // Initial AI State
         currentState = WANDERING;
 
-        entityWidth = gp.tileSize;
-        entityHeight = gp.tileSize;
+        entityWidth = GameConstant.TILE_SIZE;
+        entityHeight = GameConstant.TILE_SIZE;
 
         // Set position and get images
         this.worldX = worldX;

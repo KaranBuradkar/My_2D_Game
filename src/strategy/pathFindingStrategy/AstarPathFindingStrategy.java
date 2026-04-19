@@ -8,14 +8,13 @@ import java.util.logging.Logger;
 
 import src.entity.Entity;
 import src.main.GamePanel;
-import src.tile.Tile;
+import src.utilz.GameConstant;
+import src.world.TileManager;
 import src.utilz.enums.GameMap;
 
 import static src.utilz.enums.EntityDirection.*;
 
 public class AstarPathFindingStrategy implements PathFindingStrategy{
-
-    private final Logger log = Logger.getLogger(this.getClass().getName());
 
     private final GamePanel gp;
 
@@ -44,15 +43,15 @@ public class AstarPathFindingStrategy implements PathFindingStrategy{
         this.openList = new PriorityQueue<>();
         this.closedList = new HashSet<>();
 
-        int[][] map = gp.tileM.getAllMaps().get(gameMap);
+        int[][] map = gp.worldMap.getAllMaps().get(gameMap);
         gridMap = new Node[map.length][map[0].length];
         initNodes();
     }
 
     private void initNodes() {
 
-        Tile[] tiles = gp.tileM.getTile().get(gameMap);
-        int[][] map = gp.tileM.getAllMaps().get(gameMap);
+        TileManager.Tile[] tiles = gp.tileM.getTile().get(gameMap);
+        int[][] map = gp.worldMap.getAllMaps().get(gameMap);
 
         for (int col = 0; col < gridMap.length; col++) {
             for (int row = 0; row < gridMap[0].length; row++) {
@@ -86,8 +85,8 @@ public class AstarPathFindingStrategy implements PathFindingStrategy{
             return;
         }
         // Validate start node
-        int startCol = (entity.getWorldX() + entity.solidArea.x + (entity.solidArea.width/2)) / gp.tileSize;
-        int startRow = (entity.getWorldY() + entity.solidArea.y + (entity.solidArea.height/2)) / gp.tileSize;
+        int startCol = (entity.getWorldX() + entity.solidArea.x + (entity.solidArea.width/2)) / GameConstant.TILE_SIZE;
+        int startRow = (entity.getWorldY() + entity.solidArea.y + (entity.solidArea.height/2)) / GameConstant.TILE_SIZE;
         if (!gp.isValidCoordinate(startCol, startRow)) {
             return;
         }
@@ -145,7 +144,7 @@ public class AstarPathFindingStrategy implements PathFindingStrategy{
         GameMap currentMap = gp.currentMap();
 
         for (var tile : gp.iTile.get(currentMap)) {
-            if (tile != null && tile.destructible) {
+            if (tile != null && tile.isDestructible()) {
                 gridMap[tile.getCol()][tile.getRow()].isObstacle = true;
             }
         }
@@ -181,9 +180,60 @@ public class AstarPathFindingStrategy implements PathFindingStrategy{
 
         Node nextNode = path.get(0);
 
+        // 1. Get target left, right, top, bottom
+//        int targetLeftX = nextNode.col * GameConstant.TILE_SIZE;
+//        int targetRightX = nextNode.col * GameConstant.TILE_SIZE + GameConstant.TILE_SIZE;
+//        int targetTopY = nextNode.row * GameConstant.TILE_SIZE;
+//        int targetBottomY = nextNode.row * GameConstant.TILE_SIZE + GameConstant.TILE_SIZE;
+//        // 2. Get entity left, right, top, bottom
+//        int entityLeftX = entity.getWorldX() + entity.solidArea.x;
+//        int entityRightX = entity.getWorldX() + entity.solidArea.x + entity.solidArea.width;
+//        int entityTopY = entity.getWorldY() + entity.solidArea.x;
+//        int entityBottomY = entity.getWorldY() + entity.solidArea.x + entity.solidArea.height;
+
+        // 3. direct base x, y check
+//        switch (entity.direction) {
+//            case UP -> {
+//                if (targetBottomY > entityBottomY) {
+//                    path.remove(0);
+//                    if (path.isEmpty()) {
+//                        entity.onPath = false; // Path is complete
+//                    }
+//                    return; // Stop for this frame; new direction will be set next frame
+//                }
+//            }
+//            case DOWN -> {
+//                if (targetTopY < entityTopY) {
+//                    path.remove(0);
+//                    if (path.isEmpty()) {
+//                        entity.onPath = false; // Path is complete
+//                    }
+//                    return; // Stop for this frame; new direction will be set next frame
+//                }
+//            }
+//            case LEFT -> {
+//                if (targetRightX > entityRightX) {
+//                    path.remove(0);
+//                    if (path.isEmpty()) {
+//                        entity.onPath = false; // Path is complete
+//                    }
+//                    return; // Stop for this frame; new direction will be set next frame
+//                }
+//            }
+//            case RIGHT -> {
+//                if (targetLeftX < entityLeftX) {
+//                    path.remove(0);
+//                    if (path.isEmpty()) {
+//                        entity.onPath = false; // Path is complete
+//                    }
+//                    return; // Stop for this frame; new direction will be set next frame
+//                }
+//            }
+//        }
+
         // 1. Get Target Node's center pixel coordinates
-        int targetWorldX = nextNode.col * gp.tileSize + (gp.tileSize / 2);
-        int targetWorldY = nextNode.row * gp.tileSize + (gp.tileSize / 2);
+        int targetWorldX = nextNode.col * GameConstant.TILE_SIZE + (GameConstant.TILE_SIZE / 2);
+        int targetWorldY = nextNode.row * GameConstant.TILE_SIZE + (GameConstant.TILE_SIZE / 2);
 
         // 2. Get Entity's center pixel coordinates
         int entityWorldX = entity.getWorldX() + entity.solidArea.x + (entity.solidArea.width / 2);
@@ -193,6 +243,35 @@ public class AstarPathFindingStrategy implements PathFindingStrategy{
         // We check if the entity's center is within one 'speed' step of the target's center.
         if (Math.abs(entityWorldX - targetWorldX) < entity.speed &&
                 Math.abs(entityWorldY - targetWorldY) < entity.speed) {
+
+            switch (entity.direction) {
+                case LEFT -> {
+                    int targetRightX = (nextNode.col + 1) * GameConstant.TILE_SIZE;
+                    int entityX = entity.getWorldX() + entity.solidArea.width;
+
+                    if (targetRightX > entityX) {
+                        path.remove(0); // Reached the node, remove it
+                        if (path.isEmpty()) {
+                            entity.onPath = false; // Path is complete
+                        }
+                        gp.ui.addMessage("TAKE Left");
+                        return; // Stop for this frame; new direction will be set next frame
+                    }
+                }
+                case RIGHT -> {
+                    int targetLeftX = (nextNode.col) * GameConstant.TILE_SIZE;
+                    int entityX = entity.getWorldX();
+
+                    if (targetLeftX < entityX) {
+                        path.remove(0); // Reached the node, remove it
+                        if (path.isEmpty()) {
+                            entity.onPath = false; // Path is complete
+                        }
+                        gp.ui.addMessage("TAKE Right");
+                        return; // Stop for this frame; new direction will be set next frame
+                    }
+                }
+            }
 
             path.remove(0); // Reached the node, remove it
             if (path.isEmpty()) {
@@ -223,12 +302,11 @@ public class AstarPathFindingStrategy implements PathFindingStrategy{
 
     @Override
     public void drawPath(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 225, 225));
-
+        g2.setColor(Color.red);
         for (Node n : path) {
-            int nx = n.col * gp.tileSize - gp.player.getWorldX() - gp.player.screenX;
-            int ny = n.row * gp.tileSize - gp.player.getWorldY() - gp.player.screenY;
-            g2.fillOval(nx, ny, gp.tileSize, gp.tileSize);
+            int nx = n.col * GameConstant.TILE_SIZE - gp.player.getWorldX() + gp.player.screenX;
+            int ny = n.row * GameConstant.TILE_SIZE - gp.player.getWorldY() + gp.player.screenY;
+            g2.fillOval(nx, ny, GameConstant.TILE_SIZE, GameConstant.TILE_SIZE);
         }
     }
 
@@ -274,11 +352,9 @@ public class AstarPathFindingStrategy implements PathFindingStrategy{
     }
 
     public List<Node> getPath() {
-//        System.out.print(""+entity.name+": ");
-//        for (Node n : path) {
-//            System.out.print("("+n.col+", "+n.row+") -> ");
-//        }
-//        System.out.println("Target");
+        if(path.isEmpty())
+            return List.of(new Node(entity.getCol(), entity.getRow()));
+
         return this.path;
     }
 }

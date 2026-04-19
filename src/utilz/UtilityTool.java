@@ -1,6 +1,4 @@
-package src.resource;
-
-import src.utilz.CustomLogging;
+package src.utilz;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;

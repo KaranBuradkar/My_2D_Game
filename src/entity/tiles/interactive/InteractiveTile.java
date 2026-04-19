@@ -1,16 +1,15 @@
 package src.entity.tiles.interactive;
 
 import src.entity.Entity;
+import src.entity.object.OBJ_Chair;
 import src.main.GamePanel;
 
-public class InteractiveTile extends Entity {
+public abstract class InteractiveTile extends Entity {
 
-    GamePanel gp;
     public boolean destructible = false;
 
     public InteractiveTile(GamePanel gp, int col, int row) {
-        super(gp);
-        this.gp = gp;
+        super(gp, col, row);
     }
 
     public InteractiveTile(GamePanel gp) {
@@ -24,12 +23,6 @@ public class InteractiveTile extends Entity {
         return null;
     }
     public void update() {
-          if(invincible) {
-            invincibleCounter++;
-            if(invincibleCounter > 30) {
-                invincibleCounter = 0;
-                invincible = false;
-            }
-        }
+      super.update();
     }
 }

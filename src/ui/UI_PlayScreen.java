@@ -1,8 +1,11 @@
 package src.ui;
 
 import src.main.GamePanel;
+import src.utilz.GameConstant;
 
 import java.awt.*;
+
+import static src.ui.constants.GameFonts.ARIAL_30;
 
 public class UI_PlayScreen extends AbstractUI {
 
@@ -20,16 +23,16 @@ public class UI_PlayScreen extends AbstractUI {
 
     private void drawMessage() {
 
-        int messageX = gp.tileSize;
-        int messageY = gp.tileSize*4;
+        int messageX = GameConstant.TILE_SIZE;
+        int messageY = GameConstant.TILE_SIZE * 4;
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, 32F));
 
-        for(int i=0; i < message.size(); i++) {
+        for (int i = 0; i < message.size(); i++) {
 
-            if(message.get(i) != null) {
+            if (message.get(i) != null) {
 
                 g2.setColor(Color.BLACK);
-                g2.drawString(message.get(i), messageX+2, messageY+2);
+                g2.drawString(message.get(i), messageX + 2, messageY + 2);
 
                 g2.setColor(Color.WHITE);
                 g2.drawString(message.get(i), messageX, messageY);
@@ -39,7 +42,7 @@ public class UI_PlayScreen extends AbstractUI {
 
                 messageY += 50;
 
-                if(messageCounter.get(i) > 100) {
+                if (messageCounter.get(i) > 100) {
                     message.remove(i);
                     messageCounter.remove(i);
                 }
@@ -48,22 +51,32 @@ public class UI_PlayScreen extends AbstractUI {
     }
 
     private void debugContent() {
-        if(showDebugText) {
+        if (showDebugText) {
 
-            g2.setFont(arial_30);
+            g2.setFont(ARIAL_30);
             g2.setColor(Color.LIGHT_GRAY);
-            int x = gp.tileSize;
-            int y = gp.tileSize*10;
-            int lineHeight = gp.tileSize;
+            int x = gp.screenWidth / 20;
+            int y = gp.screenHeight / 2;
+            int width = gp.screenWidth / 5;
+            int height = gp.screenHeight * 7 / 20;
+            int lineHeight = GameConstant.TILE_SIZE;
 
-            drawSubWindow(x - gp.tileSize/2, y - gp.tileSize, gp.tileSize*5, gp.tileSize*5);
+            drawSubWindow(x, y, width, height);
 
+            x += GameConstant.TILE_SIZE/2;
+            y += (int) g2.getFontMetrics().getStringBounds("G", g2).getHeight() + GameConstant.TILE_SIZE/4;
             int temp = y;
-            for(int i=0; i < 2; i++) {
-                g2.drawString("WorldX "+ gp.player.getWorldX(), x, y); y += lineHeight;
-                g2.drawString("WorldY "+ gp.player.getWorldY(), x, y); y += lineHeight;
-                g2.drawString("Col "+(gp.player.getWorldX() +gp.player.solidArea.x)/gp.tileSize, x, y); y += lineHeight;
-                g2.drawString("Row "+(gp.player.getWorldY() +gp.player.solidArea.y)/gp.tileSize, x, y); y += lineHeight;
+
+            for (int i = 0; i < 2; i++) {
+
+                g2.drawString("WorldX " + gp.player.getWorldX(), x, y);
+                y += lineHeight;
+                g2.drawString("WorldY " + gp.player.getWorldY(), x, y);
+                y += lineHeight;
+                g2.drawString("Col " + gp.player.getCol(), x, y);
+                y += lineHeight;
+                g2.drawString("Row " + gp.player.getRow(), x, y);
+
                 g2.setColor(Color.WHITE);
                 y = temp - 1;
             }

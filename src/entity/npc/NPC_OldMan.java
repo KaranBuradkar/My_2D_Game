@@ -1,6 +1,7 @@
 package src.entity.npc;
 
 import src.entity.Entity;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.storage.SpriteStorage;
@@ -9,6 +10,7 @@ import src.utilz.enums.EntityType;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
+import java.util.Random;
 
 import static src.utilz.enums.EntityDirection.*;
 
@@ -26,14 +28,13 @@ public class NPC_OldMan extends Entity {
         speed = 1;
 
         // POSITION ATTRIBUTES
-        scaledSize = 2;
-        entityWidth = 32 * scaledSize;
-        entityHeight = 32 * scaledSize;
+        entityWidth = 10 * GameConstant.SCALE;
+        entityHeight = 10 * GameConstant.SCALE;
 
-        solidArea.width = entityWidth/2;
-        solidArea.height = entityHeight * 2 / 3;
-        solidArea.x = (entityWidth - solidArea.width) / 2;
-        solidArea.y = entityHeight - solidArea.height;
+        solidArea.x = 7 * GameConstant.SCALE;
+        solidArea.y = 12 * GameConstant.SCALE;
+        solidArea.width = 8 * GameConstant.SCALE;
+        solidArea.height = 8 * GameConstant.SCALE;
         solidAreaDefaultX = solidArea.x;
         solidAreaDefaultY = solidArea.y;
 
@@ -48,40 +49,42 @@ public class NPC_OldMan extends Entity {
         int pointer = 0;
 
         animations = new EnumMap<>(EntityDirection.class);
-        animations.put(
-                UP,
-                new BufferedImage[]{
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer++]
-                });
-        animations.put(
-                LEFT,
-                new BufferedImage[]{
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer++]
-                });
-
-        animations.put(
-                DOWN,
-                new BufferedImage[]{
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer++]
-                });
-
-        animations.put(
-                RIGHT,
-                new BufferedImage[]{
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer++],
-                        sprits[pointer]
-                });
+        loadAnimation(sprits, animations, new EntityDirection[]{UP, LEFT, DOWN, RIGHT});
+//        assert sprits != null;
+//        animations.put(
+//                UP,
+//                new BufferedImage[]{
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer++]
+//                });
+//        animations.put(
+//                LEFT,
+//                new BufferedImage[]{
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer++]
+//                });
+//
+//        animations.put(
+//                DOWN,
+//                new BufferedImage[]{
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer++]
+//                });
+//
+//        animations.put(
+//                RIGHT,
+//                new BufferedImage[]{
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer++],
+//                        sprits[pointer]
+//                });
     }
 
     public void setDialogue() {
@@ -101,16 +104,7 @@ public class NPC_OldMan extends Entity {
         else {
             actionLockCounter++;
             if(actionLockCounter == 120) {
-                int i = gp.random.nextInt(100) + 1;
-                if(i <= 25) {
-                    direction = UP;
-                } else if(i <= 50) {
-                    direction = DOWN;
-                } else if(i <= 75) {
-                    direction = LEFT;
-                } else {
-                    direction = RIGHT;
-                }
+                setAnyDirection();
                 actionLockCounter = 0;
             }
         }
@@ -118,7 +112,6 @@ public class NPC_OldMan extends Entity {
 
     public void speak() {
         super.speak();
-
         onPath = true;
     }
 }

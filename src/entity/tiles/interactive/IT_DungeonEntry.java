@@ -1,28 +1,30 @@
 package src.entity.tiles.interactive;
 
-import src.main.Event;
+import src.events.Event;
+import src.resource.paths.SpritePath;
+import src.system.EventHandler;
 import src.main.GamePanel;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
-import src.resource.paths.GameSpritePath;
 import src.utilz.enums.GameMap;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
 public class IT_DungeonEntry extends InteractiveTile {
+
     public IT_DungeonEntry(GamePanel gp, int col, int row) {
         super(gp, col, row);
-        this.gp = gp;
 
-        this.worldX = gp.tileSize * col;
-        this.worldY = gp.tileSize * row;
-        entityWidth = gp.tileSize;
-        entityHeight = gp.tileSize;
+        this.worldX = GameConstant.TILE_SIZE * col;
+        this.worldY = GameConstant.TILE_SIZE * row;
+        entityWidth = GameConstant.TILE_SIZE;
+        entityHeight = GameConstant.TILE_SIZE;
 
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{
                 uTool.setUp(
-                        GameSpritePath.iTile.prePath + "dungeonEntry",
+                        SpritePath.iTile.prePath + "dungeonEntry",
                         entityWidth, entityHeight)
         });
 
@@ -37,9 +39,10 @@ public class IT_DungeonEntry extends InteractiveTile {
     }
 
     private Event createEvent() {
-        return new Event(worldX/gp.tileSize, worldY/gp.tileSize, EntityDirection.UP) {
+        return new Event(worldX/GameConstant.TILE_SIZE,
+                worldY/GameConstant.TILE_SIZE, EntityDirection.UP) {
             @Override
-            protected void triggerEvent() {
+            public void triggerEvent() {
                 gp.player.teleport(GameMap.DUNGEON, 23, 42);
             }
         };

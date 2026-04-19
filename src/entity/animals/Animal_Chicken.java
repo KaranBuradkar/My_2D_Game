@@ -1,7 +1,9 @@
 package src.entity.animals;
 
+import src.entity.object.OBJ_Coin;
 import src.strategy.pathFindingStrategy.AstarPathFindingStrategy;
 import src.entity.Entity;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.settings.GameTime;
@@ -15,7 +17,7 @@ import java.util.EnumMap;
 
 import static src.utilz.enums.EntityDirection.*;
 
-public class Animal_Chicken extends Entity {
+public class Animal_Chicken extends Animal {
 
     // AI State
     private enum ChickenState { IDLING, WANDERING, EATING, SLEEPING }
@@ -28,7 +30,7 @@ public class Animal_Chicken extends Entity {
     // Timers and Targets
     private float stateTimer;
 
-    // --- AI Tuning Constants (NEW) ---
+    // --- AI Tuning GameConstant (NEW) ---
     // These values are balanced for a 12-minute day cycle.
     private static final float HUNGER_INCREASE_RATE = 0.25f; // Points per second
     private static final float EATING_HUNGER_DECREASE_RATE = 5.0f;  // Points per second
@@ -66,12 +68,12 @@ public class Animal_Chicken extends Entity {
         // --- Other Setup ---
         entityWidth = 32;
         entityHeight = 32;
-        solidArea.x = 9;
-        solidArea.y = 24;
+        solidArea.x = 8 * GameConstant.SCALE;
+        solidArea.y = 6 * GameConstant.SCALE;
         solidAreaDefaultX = solidArea.x;
         solidAreaDefaultY = solidArea.y;
-        solidArea.width = 32;
-        solidArea.height = 24;
+        solidArea.width = 11 * GameConstant.SCALE;
+        solidArea.height = 8 * GameConstant.SCALE;
         getImages();
     }
 
@@ -188,8 +190,8 @@ public class Animal_Chicken extends Entity {
     }
 
     private void setNewRandomTarget() {
-        int currentTileX = worldX / gp.tileSize;
-        int currentTileY = worldY / gp.tileSize;
+        int currentTileX = worldX / GameConstant.TILE_SIZE;
+        int currentTileY = worldY / GameConstant.TILE_SIZE;
         int xOffset, yOffset;
         do {
             xOffset = gp.random.nextInt(11) - 5;
@@ -198,8 +200,8 @@ public class Animal_Chicken extends Entity {
 
         goalCol = currentTileX + xOffset;
         goalRow = currentTileY + yOffset;
-        goalCol = Math.max(0, Math.min(gp.maxWorldCol - 1, goalCol));
-        goalRow = Math.max(0, Math.min(gp.maxWorldRow - 1, goalRow));
+        goalCol = Math.max(0, Math.min(gp.worldMap.getMaxCol(gp.currentMap()) - 1, goalCol));
+        goalRow = Math.max(0, Math.min(gp.worldMap.getMaxRow(gp.currentMap()) - 1, goalRow));
 
         onPath = true;
         pathFinder.searchPath(this, goalCol, goalRow); // The path is calculated here.
@@ -331,7 +333,13 @@ public class Animal_Chicken extends Entity {
         }
     }
 
+    @Override
+    public Entity getDrop() {
+        return new OBJ_Coin(gp, worldX + entityWidth/2, worldY + entityHeight/2);
+    }
+
     protected void drawDebug(Graphics2D g2, int X, int Y) {
+        super.drawDebug(g2, X, Y);
         int x = X + entityWidth;
         int y = Y;
         g2.setColor(Color.WHITE);
@@ -344,8 +352,8 @@ public class Animal_Chicken extends Entity {
         g2.drawString(String.format("Hunger: %.1f", hunger), x, y); y += 20;
 
         // 1. Get the target's absolute position in the game world
-        int targetWorldX = goalCol * gp.tileSize;
-        int targetWorldY = goalRow * gp.tileSize;
+        int targetWorldX = goalCol * GameConstant.TILE_SIZE;
+        int targetWorldY = goalRow * GameConstant.TILE_SIZE;
 
         // 2. Calculate its position relative to the player's camera
         int targetScreenX = targetWorldX - gp.player.getWorldX() + gp.player.screenX;
@@ -353,6 +361,6 @@ public class Animal_Chicken extends Entity {
 
         // 3. Draw the oval using the calculated SCREEN coordinates
         g2.setColor(Color.red);
-        g2.fillOval(targetScreenX, targetScreenY, gp.tileSize, gp.tileSize);
+        g2.fillOval(targetScreenX, targetScreenY, GameConstant.TILE_SIZE, GameConstant.TILE_SIZE);
     }
 }

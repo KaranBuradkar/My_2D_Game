@@ -1,35 +1,46 @@
 package src.entity.tiles.interactive;
 
-import java.awt.Color;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
 import src.entity.Entity;
+import src.entity.object.OBJ_WoodenLog;
+import src.storage.SpriteStorage;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.resource.paths.GameSpritePath;
 
-public class IT_DryTree extends InteractiveTile{
+public class IT_DryTree extends InteractiveTile {
 
-    GamePanel gp;
+    private int destructedCounter = 0;
 
     public IT_DryTree(GamePanel gp, int col, int row) {
         super(gp, col, row);
-        this.gp = gp;
 
-        this.worldX = gp.tileSize * col;
-        this.worldY = gp.tileSize * row;
-        entityWidth = gp.tileSize;
-        entityHeight = gp.tileSize;
+        this.worldX = GameConstant.TILE_SIZE * col;
+        this.worldY = GameConstant.TILE_SIZE * row;
+        entityWidth = GameConstant.TILE_SIZE;
+        entityHeight = GameConstant.TILE_SIZE;
 
-        BufferedImage down1 = uTool.setUp(GameSpritePath.iTile.prePath + "treeOBJ", entityWidth, entityHeight);
         animations = new EnumMap<>(EntityDirection.class);
-        animations.put(EntityDirection.DOWN, new BufferedImage[]{down1, down1, down1, down1});
+        assert SpriteStorage.TREE != null;
+        BufferedImage[] sprites = {SpriteStorage.TREE[0]};
+        loadAnimation(sprites, animations, new EntityDirection[]{EntityDirection.DOWN});
+
+        solidArea.x = 5 * GameConstant.SCALE;
+        solidArea.y = 20 * GameConstant.SCALE;
+        solidArea.width = 6 * GameConstant.SCALE;
+        solidArea.height = 12 * GameConstant.SCALE;
+        solidAreaDefaultX = solidArea.x;
+        solidAreaDefaultY = solidArea.y;
 
         destructible = true;
-        life = 5;
+        maxLife = 5;
+        life = maxLife;
     }
+
     public boolean isCorrectItem(Entity entity) {
         boolean isCorrectItem = false;
 
@@ -39,18 +50,29 @@ public class IT_DryTree extends InteractiveTile{
 
         return isCorrectItem;
     }
-    public InteractiveTile getDestroyedForm() {
-        InteractiveTile tile = new IT_Trunk(gp, worldX/gp.tileSize, worldY/gp.tileSize);
-        return tile;
-    }
+
+    @Override
     public void update() {
-        if(invincible == true) {
-          invincibleCounter++;
-          if(invincibleCounter > 10) {
-              invincibleCounter = 0;
-              invincible = false;
-          }
-        }
+        super.update();
+
+    }
+
+    public InteractiveTile getDestroyedForm() {
+//        InteractiveTile world = new IT_Trunk(gp, worldX/GameConstant.TILE_SIZE, worldY/GameConstant.TILE_SIZE);
+//        return world;
+        assert SpriteStorage.TREE != null;
+        BufferedImage[] sprites = {SpriteStorage.TREE[1]};
+        loadAnimation(sprites, animations, new EntityDirection[]{EntityDirection.DOWN});
+        destructible = false;
+        return this;
+    }
+
+    private void respawn() {
+        assert SpriteStorage.TREE != null;
+        BufferedImage[] sprites = {SpriteStorage.TREE[0]};
+        loadAnimation(sprites, animations, new EntityDirection[]{EntityDirection.DOWN});
+        life = maxLife;
+        destructible = true;
     }
 
     // PARTICLE ATTRIBUTES
@@ -71,4 +93,15 @@ public class IT_DryTree extends InteractiveTile{
         return maxLife;
     }
 
+    @Override
+    protected void drawDebug(Graphics2D g2, int x, int y) {
+        super.drawDebug(g2, x, y);
+        g2.setColor(Color.orange);
+        g2.drawString("respawnCounter: "+destructedCounter+" / 200", x + entityWidth, y);
+    }
+
+    @Override
+    public Entity getDrop() {
+        return new OBJ_WoodenLog(gp, worldX + entityWidth/2, worldY + entityHeight/2);
+    }
 }

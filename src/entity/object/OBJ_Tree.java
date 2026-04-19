@@ -7,9 +7,9 @@ import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 
 import src.entity.Entity;
+import src.resource.paths.SpritePath;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.resource.paths.GameSpritePath;
 
 public class OBJ_Tree extends Entity {
 
@@ -21,7 +21,6 @@ public class OBJ_Tree extends Entity {
         this.worldY = worldY;
         
         name = "tree";
-        hasAnimation = true;
         hasShadow = true;
         scaledSize = 7;
         entityWidth = 32*5;
@@ -29,13 +28,13 @@ public class OBJ_Tree extends Entity {
 
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[] {
-                uTool.setUp(GameSpritePath.Objects.prePathTree+"tree_f1", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Objects.prePathTree+"tree_f2", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Objects.prePathTree+"tree_f3", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Objects.prePathTree+"tree_f4", entityWidth, entityHeight)
+                uTool.setUp(SpritePath.Objects.prePathTree+"tree_f1", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Objects.prePathTree+"tree_f2", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Objects.prePathTree+"tree_f3", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Objects.prePathTree+"tree_f4", entityWidth, entityHeight)
         });
 
-        shadow = uTool.setUp(GameSpritePath.Objects.prePathTree+"treeShadow", 33*5, 13*5);
+        shadow = uTool.setUp(SpritePath.Objects.prePathTree+"treeShadow", 33*5, 13*5);
 
         solidArea.x = 9*5;
         solidArea.y = 52*5;

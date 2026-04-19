@@ -21,7 +21,7 @@ public final class CustomLogging {
     public static boolean warn = true;
     public static boolean error = true;
     public static boolean load = true;
-    private static final Map<String, Long> timestamp = new HashMap<>();
+    private final Map<String, Long> timestamp = new HashMap<>();
 
     private final String location;
     private static final  DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm:ss");
@@ -115,14 +115,17 @@ public final class CustomLogging {
      *            must not be {@code null} or blank.
      */
     public void mark(String key) {
-        if (!load || key == null || key.isBlank()) return;
+        if (!debug || key == null || key.isBlank()) return;
         timestamp.putIfAbsent(key, System.currentTimeMillis());
     }
 
-    public Long scratch(String key, String message) {
-        if (!load) return 0L;
+    public void scratch(String key, String message) {
+        if (!debug) return;
+        if (!timestamp.containsKey(key)) {
+            System.out.println("Big problem in key register "+key);
+            return;
+        }
         long loadingTime = System.currentTimeMillis() - timestamp.remove(key);
-        log("DEBUG", message+" "+loadingTime+" ms");
-        return loadingTime;
+        log("DEBUG", "[" + loadingTime+" ms] " + message);
     }
 }

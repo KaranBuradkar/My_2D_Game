@@ -3,7 +3,7 @@ package src.entity.build;
 import src.entity.Entity;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
-import src.resource.paths.GameSpritePath;
+import src.resource.paths.SpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
@@ -19,7 +19,7 @@ public class BUILD_Build1 extends Entity{
         entityHeight = 64* scaledSize;
 
         name = "build";
-        BufferedImage down1 = uTool.setUp(GameSpritePath.Build.prePath + "build1", entityWidth, entityHeight);
+        BufferedImage down1 = uTool.setUp(SpritePath.Build.prePath + "build1", entityWidth, entityHeight);
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{down1});
 

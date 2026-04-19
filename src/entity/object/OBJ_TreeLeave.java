@@ -6,7 +6,7 @@ import static src.utilz.enums.EntityDirection.DOWN;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.resource.paths.GameSpritePath;
+import src.resource.paths.SpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
@@ -23,7 +23,7 @@ public class OBJ_TreeLeave extends Entity {
         entityWidth = 16*5;
         entityHeight = 20*5;
 
-        BufferedImage down1 = uTool.setUp(GameSpritePath.Objects.prePathTree+"newDesignLeaveTreeOvalCut", entityWidth, entityHeight);
+        BufferedImage down1 = uTool.setUp(SpritePath.Objects.prePathTree+"newDesignLeaveTreeOvalCut", entityWidth, entityHeight);
 
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(DOWN, new BufferedImage[] {

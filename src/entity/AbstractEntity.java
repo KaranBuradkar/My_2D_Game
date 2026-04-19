@@ -8,6 +8,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Map;
 
+import static src.utilz.GameConstant.TILE_SIZE;
 import static src.utilz.enums.EntityDirection.UP;
 import static src.utilz.enums.EntityDirection.DOWN;
 import static src.utilz.enums.EntityDirection.RIGHT;
@@ -93,8 +94,8 @@ public abstract class AbstractEntity {
     public final int getWorldY() { return worldY; }
     public final void setWorldX(int worldX) { this.worldX = worldX; }
     public final void setWorldY(int worldY) { this.worldY = worldY; }
-    public final int getCol() { return this.worldX / gp.tileSize; }
-    public final int getRow() { return this.worldY / gp.tileSize; }
+    public final int getCol() { return this.worldX / TILE_SIZE; }
+    public final int getRow() { return this.worldY / TILE_SIZE; }
 
     public final Rectangle getAbsoluteSolidPosition() {
         Rectangle solidArea = new Rectangle();

@@ -2,13 +2,14 @@ package src.entity.monster;
 
 import src.entity.Entity;
 import src.entity.object.OBJ_SlimeBall;
+import src.resource.paths.SpritePath;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.entity.object.OBJ_Rock;
 import src.entity.object.OBJ_Shield_Normal;
 import src.entity.object.OBJ_Sward_Normal;
 import src.utilz.enums.EntityType;
-import src.resource.paths.GameSpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
@@ -49,43 +50,43 @@ public class MON_NewSlime extends Entity {
 
     public MON_NewSlime(GamePanel gp, int col, int row) {
         this(gp);
-        this.worldX = col * gp.tileSize;
-        this.worldY = row * gp.tileSize;
+        this.worldX = col * GameConstant.TILE_SIZE;
+        this.worldY = row * GameConstant.TILE_SIZE;
     }
 
     public void getImages() {
 
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(DOWN, new BufferedImage[] {
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniDown1", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniDown3", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniDown4", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniDown6", entityWidth, entityHeight)
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniDown1", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniDown3", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniDown4", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniDown6", entityWidth, entityHeight)
         });
         animations.put(UP, new BufferedImage[] {
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp1", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp2", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp3", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp4", entityWidth, entityHeight)
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp1", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp2", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp3", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeUp4", entityWidth, entityHeight)
         });
         animations.put(LEFT, new BufferedImage[] {
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft1", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft3", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft4", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft6", entityWidth, entityHeight)
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft1", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft3", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft4", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"redSlimeLeft6", entityWidth, entityHeight)
         });
         animations.put(RIGHT, new BufferedImage[] {
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRight1", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRight2", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRight3", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRight4", entityWidth, entityHeight)
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRight1", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRight2", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRight3", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRight4", entityWidth, entityHeight)
         });
 
         animations.put(IDEAL, new BufferedImage[] {
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal1", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal2", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal3", entityWidth, entityHeight),
-                uTool.setUp(GameSpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal4", entityWidth, entityHeight)
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal1", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal2", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal3", entityWidth, entityHeight),
+                uTool.setUp(SpritePath.Monster.Slime.prePathMiniRed+"miniRedIdeal4", entityWidth, entityHeight)
         });
     }
 
@@ -114,8 +115,7 @@ public class MON_NewSlime extends Entity {
             int WORLD_Y = worldY + solidArea.y + (solidArea.height - this.projectile.solidArea.height)/2;
             projectile.set(WORLD_X, WORLD_Y, direction, true, projectile.maxLife, this, 1, 1);
             // CHECK VACANCY
-            gp.getCurrentMapProjectiles().add(projectile);
-             gp.playSE(gp.music.tikTik); // SE FIREBALL
+            gp.addEntity(gp.currentMap(), projectile, EntityType.PROJECTILE);
         }
     }
 

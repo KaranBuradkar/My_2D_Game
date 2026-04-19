@@ -1,6 +1,6 @@
-package src.utilz;
+package src.ui.constants;
 
-import java.awt.*;
+import java.awt.Color;
 
 public class GameColors {
 

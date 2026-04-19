@@ -7,5 +7,6 @@ public enum EntityType {
     // OBJECT TYPE
     SWORD, AXE, SHIELD,
     // ENVIRONMENT TYPE
-    LIGHT, CHICKEN;
+    LIGHT, CHICKEN, RABBIT, PROJECTILE, DROP,
+    PARTICLE;
 }

@@ -13,6 +13,6 @@ public class GameSettings {
         CustomLogging.info = true;
         CustomLogging.error = true;
         CustomLogging.warn = true;
-        CustomLogging.load = true;
+        CustomLogging.load = false;
     }
 }

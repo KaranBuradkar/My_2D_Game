@@ -1,10 +1,10 @@
 package src.entity.object;
 
 import src.entity.Entity;
+import src.resource.paths.SpritePath;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.utilz.enums.EntityType;
-import src.resource.paths.GameSpritePath;
 
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
@@ -23,7 +23,7 @@ public class OBJ_FlowerPot extends Entity {
         this.entityHeight = 16* scaledSize;
 
         name = "flowerPot";
-        BufferedImage down1 = uTool.setUp(GameSpritePath.Objects.prePath+"flowerPot000", entityWidth, entityHeight);
+        BufferedImage down1 = uTool.setUp(SpritePath.Objects.prePath+"flowerPot000", entityWidth, entityHeight);
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{down1, down1, down1, down1});
 

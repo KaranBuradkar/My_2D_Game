@@ -1,6 +1,6 @@
 package src.resource.paths;
 
-public final class GameSpritePath {
+public final class SpritePath {
 
     public static class animal {
         public static final String chicken_walk_sprite_sheet = "/res/animals/chicken/chicken_walk";

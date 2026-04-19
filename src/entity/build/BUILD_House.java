@@ -1,10 +1,11 @@
 package src.entity.build;
 
 import src.entity.Entity;
-import src.main.Event;
+import src.events.Event;
+import src.resource.paths.SpritePath;
+import src.system.EventHandler;
 import src.main.GamePanel;
 import src.utilz.enums.EntityDirection;
-import src.resource.paths.GameSpritePath;
 import src.utilz.enums.GameMap;
 
 import java.awt.image.BufferedImage;
@@ -23,7 +24,7 @@ public class BUILD_House extends Entity{
         entityHeight = 64 * scaledSize;
 
         name = "house";
-        BufferedImage down1 = uTool.setUp(GameSpritePath.Build.prePath + "house001Red", entityWidth, entityHeight);
+        BufferedImage down1 = uTool.setUp(SpritePath.Build.prePath + "house001Red", entityWidth, entityHeight);
         animations = new EnumMap<>(EntityDirection.class);
         animations.put(EntityDirection.DOWN, new BufferedImage[]{down1});
 
@@ -40,7 +41,7 @@ public class BUILD_House extends Entity{
     private Event createEvent() {
         return new Event(17, 14, EntityDirection.UP) {
             @Override
-            protected void triggerEvent() {
+            public void triggerEvent() {
                 gp.player.teleport(GameMap.DUNGEON, 43, 16);
             }
         };

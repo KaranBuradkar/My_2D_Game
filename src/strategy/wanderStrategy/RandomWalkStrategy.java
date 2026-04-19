@@ -18,7 +18,7 @@ public class RandomWalkStrategy implements WanderStrategy {
         }
 
         // Simple validity check (can be improved to check collision)
-        if (targetCol < 0 || targetCol >= gp.maxWorldCol || targetRow < 0 || targetRow >= gp.maxWorldRow) {
+        if (targetCol < 0 || targetCol >= gp.worldMap.getMaxCol(gp.currentMap()) || targetRow < 0 || targetRow >= gp.worldMap.getMaxRow(gp.currentMap())) {
             return new int[]{startCol, startRow}; // Invalid move, stay put
         }
 

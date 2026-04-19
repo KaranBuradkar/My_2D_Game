@@ -1,17 +1,15 @@
 package src.ui;
 
 import src.main.GamePanel;
-import src.utilz.Constants;
+import src.utilz.GameConstant;
 
 import java.awt.Graphics2D;
 import java.awt.Color;
-import java.awt.BasicStroke;
-import java.awt.Font;
+
+import static src.ui.constants.GameFonts.FONT_ARIAL_Loading;
+import static src.ui.constants.GameStroke.BASIC_STROKE_Loading;
 
 public class UI_LoadingScreen extends AbstractUI {
-
-    private static final Font FONT_ARIAL_70 = new Font("arial", Font.BOLD, 70);
-    private static final BasicStroke BASIC_STROKE_5f = new BasicStroke(5.0f);
 
     public UI_LoadingScreen(GamePanel gp) {
         super(gp);
@@ -23,23 +21,24 @@ public class UI_LoadingScreen extends AbstractUI {
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
 
-        int worldX = gp.tileSize * 2;
-        int worldY = gp.tileSize * 15;
-        int width = gp.screenWidth - gp.tileSize*6;
-        int height = gp.tileSize;
+        int worldY = (GameConstant.TILE_SIZE * 45) / GameConstant.SCALE;
+        int width = gp.screenWidth - GameConstant.TILE_SIZE * 6;
+        int height = (GameConstant.TILE_SIZE * 4) / GameConstant.SCALE;
         int eachLoadingBlock = width/ gp.getMaxLoadBar();
 
-        g2.setStroke(BASIC_STROKE_5f);
-        g2.setColor(Color.GREEN);
-        g2.fillRoundRect(worldX, worldY, gp.getLoadCount() * eachLoadingBlock, height, 20, 20);
-        g2.setColor(Color.WHITE);
-        g2.drawRoundRect(worldX, worldY, gp.getMaxLoadBar() * eachLoadingBlock, height, 10, 10);
+        int loadBarX = gp.screenWidth / 2 - (gp.getMaxLoadBar() * eachLoadingBlock) / 2;
 
-        g2.setFont(FONT_ARIAL_70);
+        g2.setStroke(BASIC_STROKE_Loading);
+        g2.setColor(Color.GREEN);
+        g2.fillRoundRect(loadBarX, worldY, gp.getLoadCount() * eachLoadingBlock, height, 20, 20);
+        g2.setColor(Color.WHITE);
+        g2.drawRoundRect(loadBarX, worldY, gp.getMaxLoadBar() * eachLoadingBlock, height, 10, 10);
+
+        g2.setFont(FONT_ARIAL_Loading);
         String text = "Game Loading..";
-        worldX = getXForCenteredText(text);
-        worldY -= gp.tileSize * 2;
-        g2.drawString(text, worldX, worldY);
+        loadBarX = getXForCenteredText(text);
+        worldY -= GameConstant.TILE_SIZE * 2;
+        g2.drawString(text, loadBarX, worldY);
 
         if(gp.getLoadCount() == gp.getMaxLoadBar()) {
             gp.setTitleState();

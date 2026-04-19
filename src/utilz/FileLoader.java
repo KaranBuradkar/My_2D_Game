@@ -1,14 +1,10 @@
-package src.resource;
-
-import src.utilz.CustomLogging;
+package src.utilz;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
 import java.util.LinkedList;
-import java.util.List;
 
 public class FileLoader {
 
@@ -67,7 +63,7 @@ public class FileLoader {
             for (int col = 0; col < tileNum.length; col++) {
                 String trim = tileNum[col].trim();
                 if (trim.isBlank()) {
-                    log.warn("Map is in consistent at col "+col+" | row "+i);
+                    log.warn("MapPath is in consistent at col "+col+" | row "+i);
                     continue;
                 }
 
@@ -100,7 +96,7 @@ public class FileLoader {
             }
 
         }  catch (IOException e) {
-            log.error("Error reading tile data file: " + filePath);
+            log.error("Error reading world data file: " + filePath);
         }
 
         return collision;

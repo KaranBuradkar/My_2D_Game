@@ -1,6 +1,7 @@
 package src.entity.monster;
 
 import src.entity.Entity;
+import src.utilz.GameConstant;
 import src.utilz.enums.EntityDirection;
 import src.main.GamePanel;
 import src.entity.object.OBJ_Coin;
@@ -35,8 +36,8 @@ public class MON_GreenSlime extends Entity {
         exp = 2;
         projectile = new OBJ_Rock(gp, 0, 0);
 
-        this.entityWidth = gp.tileSize;
-        this.entityHeight = gp.tileSize;
+        this.entityWidth = GameConstant.TILE_SIZE;
+        this.entityHeight = GameConstant.TILE_SIZE;
         solidArea.x = 3 * 2;
         solidArea.y = 11*2;
         solidAreaDefaultX = solidArea.x;
@@ -54,36 +55,36 @@ public class MON_GreenSlime extends Entity {
         animations.put(
                 DOWN,
                 new BufferedImage[]{
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown1", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown2", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown3", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown4", gp.tileSize, gp.tileSize)
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown1", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown2", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown3", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeDown4", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE)
                 });
         animations.put(
                 UP,
                 new BufferedImage[]{
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp1", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp2", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp3", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp4", gp.tileSize, gp.tileSize)
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp1", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp2", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp3", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeUp4", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE)
                 });
 
         animations.put(
                 LEFT,
                 new BufferedImage[]{
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft1", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft2", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft3", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft4", gp.tileSize, gp.tileSize)
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft1", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft2", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft3", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeLeft4", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE)
                 });
 
         animations.put(
                 RIGHT,
                 new BufferedImage[]{
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight1", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight2", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight3", gp.tileSize, gp.tileSize),
-                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight4", gp.tileSize, gp.tileSize)
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight1", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight2", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight3", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE),
+                        uTool.setUp("/res/monster/slime/blueSlime/slimeRight4", GameConstant.TILE_SIZE, GameConstant.TILE_SIZE)
                 });
     }
 
